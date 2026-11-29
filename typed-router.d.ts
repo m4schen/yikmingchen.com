@@ -37,6 +37,13 @@ declare module 'vue-router/auto-routes' {
       { 404: ParamValue<false> },
       | never
     >,
+    '/coffee': RouteRecordInfo<
+      '/coffee',
+      '/coffee',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/genki': RouteRecordInfo<
       '/genki',
       '/genki',
@@ -206,6 +213,12 @@ declare module 'vue-router/auto-routes' {
     'pages/[...404].md': {
       routes:
         | '/[...404]'
+      views:
+        | never
+    }
+    'pages/coffee.md': {
+      routes:
+        | '/coffee'
       views:
         | never
     }

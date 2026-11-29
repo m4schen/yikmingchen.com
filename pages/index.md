@@ -12,19 +12,13 @@ art: random
   </a>
 </div>
 
-Hey! I'm <ruby lang="zh">Mason (Yiming) Chen<rp>(</rp><rt>陈奕铭</rt><rp>)</rp></ruby>, a recent M.S.E. graduate in Computer Science from [Johns Hopkins University](https://www.jhu.edu).
+Hey! I'm <ruby>Mason (Yiming) Chen<rp>(</rp><rt lang="zh">陈奕铭</rt><rp>)</rp></ruby>. I just finished grad school in CS at {JHU}, with a stint at {ARCADE Lab}, and I'm hanging around Shenzhen for now.
 
-Previously a Research Assistant at {ARCADE Lab} \ Computer Vision CA at {JHU}<br>
+I like messing around with things—mostly ML. I also write [blog posts](/posts) about coding and random thoughts and piece together some [projects](/projects).
 
-**I'm actively exploring ML engineering opportunities—if you know of anything interesting, I'd love to hear about it.**
+Off the clock, I'm usually chasing a football, second-guessing F1 pit strategies on Sundays, or driving somewhere with a camera. You'll find bits of that—and what I'm watching—in [sports](/sports), [photos](/photos), and [media](/media), plus my [setup](/use) if you're into gear.
 
-I recently worked on surgical robotics research projects, specifically developing Transformer-based end-to-end pipelines for video temporal action detection at the ARCADE Lab. Previously, I completed my undergraduate studies at [Jinan University](https://english.jnu.edu.cn), where I completed my graduation thesis about machine learning in programmable switches under the supervision of [Dr. Lin Cui](https://cuilin.antlab.network).
-
-I'm interested in computer vision, machine learning, and building things that work. Most recently, I am developing Genki, a local health archive iOS app using Swift and SwiftUI. You can find my [full projects list here](/projects).
-
-I write [blog posts](/posts) about random thoughts, coding, etc. Outside of programming, I'm an amateur footballer, photographer, and language enthusiast. I enjoy hiking, driving, reading, traveling, and analyzing football tactics. I post [photos](/photos) from my trips. I'm super into anime, movies, and TV shows—I'm trying to track my [media consumption](/media) here. I follow Formula 1 and soccer, you can see what I watch on the [sports page](/sports). If you're curious about what I use day-to-day, check out my [setup page](/use).
-
-I am temporarily based in Shenzhen, China. If you are around, please reach out and let's hang out or work together.
+Open to interesting ML engineering roles—and I keep a monthly window open for [coffee chats](/coffee) (online, or in person if you're around Shenzhen). For the serious, buttoned-up version of me, all the links are down below.
 
 <div flex-auto />
 
@@ -35,20 +29,11 @@ Find me on
 <p flex="~ gap-2 wrap" class="mt--2!">
   <a href="https://github.com/m4schen" target="_blank"><span op75 i-simple-icons-github /> GitHub</a>
   <a href="https://www.linkedin.com/in/yiming-chen-a72145318" target="_blank"><span op75 i-simple-icons-linkedin /> LinkedIn</a>
-  <a href="https://jhu.joinhandshake.com/profiles/ymchen" target="_blank"><span op75 i-simple-icons-handshake /> Handshake</a>
-  <a href="https://profile.indeed.com/" target="_blank"><span op75 i-simple-icons-indeed /> Indeed</a>
-  <a href="https://leetcode.com/u/xuanquanchen/" target="_blank"><span op75 i-simple-icons-leetcode /> LeetCode (US)</a>
-  <a href="https://huggingface.co/xuanquanchen" target="_blank"><span op75 i-simple-icons-huggingface /> Hugging Face</a>
-  <a href="https://www.kaggle.com/yikmingchen" target="_blank"><span op75 i-devicon-kaggle /> Kaggle</a>
   <a href="https://www.instagram.com/_rin0316" target="_blank"><span op75 i-simple-icons-instagram /> Instagram</a>
+  <a href="https://x.com/m4schen" target="_blank"><span op75 i-ri-twitter-x-fill /> X(Twitter)</a>
 </p>
 
 Or mail me at <span font-mono>hi<span i-carbon-at/>yikmingchen.com</span>
-
-<span op50>(</span> Inactive on <span flex="~ inline gap-2 wrap">
-<a href="https://x.com/XuanQuan369" target="_blank"><span op75 i-ri-twitter-x-fill /> X(Twitter)</a>
-<a href="https://www.zhihu.com/people/xuanquanchan" target="_blank"><span op75 i-simple-icons-zhihu /> 知乎</a>
-</span> <span op50>)</span>
 
 ---
 

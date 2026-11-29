@@ -19,6 +19,7 @@ Check any page against the real artifact: `pnpm build && pnpm serve:dist`, then 
 - `/media`: `data/media.ts` via `MediaConsumption.vue`. Reached from `/`. Tabs are `?type=anime|book|movie|drama|game|song`. Entries with `state` set are hidden.
 - `/sports`: `data/sports.ts` via `SportsConsumption.vue`. Reached from `/`. Tabs are `?type=athlete|team|coach`.
 - `/use`: `pages/use.md`. Reached from `/`, `/photos`. `[[toc]]` renders the floating table of contents.
+- `/coffee`: `pages/coffee.md`. Reached from `/`, `/index-zh`. Monthly office hours schedule, ground rules, and email RSVP instructions (bilingual).
 - unknown URL: `pages/[...404].md`. Pre-rendered to `dist/404.html`; GitHub Pages serves it with status 404.
 - `/feed.xml` `/feed.atom` `/feed.json`: `scripts/rss.ts` (runs in `pnpm build`). Reached from the nav bar RSS icon and `<link rel="alternate">` in `index.html`. Posts in `pages/posts/`, minus drafts and templates; every language is included. No author email.
 

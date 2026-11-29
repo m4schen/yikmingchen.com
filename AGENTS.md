@@ -93,6 +93,12 @@ Re-running it is safe. Details are in `ORGANIZE_PHOTOS.md`.
 **Internal links.** Use `/genki`, never `/genki/`; GitHub Pages returns 404 for the
 trailing slash.
 
+**Branching & PRs.** Every independent change goes on a new branch cut from the
+latest `origin/main` (e.g. `feat/...`, `fix/...`, `post/...`, `chore/...`), then
+merges to `main` via PR. Fetch `origin` first; never push directly to `main` or
+reuse a branch whose PR has already been merged. Always push only to `origin`
+and target `m4schen/yikmingchen.com` for PRs (never `antfu/antfu.me`).
+
 ## Guardrails
 
 These are enforced; you don't have to remember them, but don't work around them:

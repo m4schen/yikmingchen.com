@@ -96,7 +96,8 @@ trailing slash.
 **Branching & PRs.** Every independent change goes on a new branch cut from the
 latest `origin/main` (e.g. `feat/...`, `fix/...`, `post/...`, `chore/...`), then
 merges to `main` via PR. Fetch `origin` first; never push directly to `main` or
-reuse a branch whose PR has already been merged.
+reuse a branch whose PR has already been merged. Always push only to `origin`
+and target `m4schen/yikmingchen.com` for PRs (never `antfu/antfu.me`).
 
 ## Guardrails
 

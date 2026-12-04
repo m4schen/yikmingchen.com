@@ -163,6 +163,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh': RouteRecordInfo<
+      '/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh',
+      '/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/posts/xi-xing-man-ji-yi-zh': RouteRecordInfo<
       '/posts/xi-xing-man-ji-yi-zh',
       '/posts/xi-xing-man-ji-yi-zh',
@@ -321,6 +328,12 @@ declare module 'vue-router/auto-routes' {
     'pages/posts/why-am-i-blogging-again.md': {
       routes:
         | '/posts/why-am-i-blogging-again'
+      views:
+        | never
+    }
+    'pages/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh.md': {
+      routes:
+        | '/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh'
       views:
         | never
     }

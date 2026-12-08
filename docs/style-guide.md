@@ -57,7 +57,7 @@ heavier, so nothing may ask for more. `<strong>`, `**bold**` and table headers a
 | Page title (h1)      | 2.1em (33.6px) | 600        | 1.22        | Newsreader serif, tracking `-0.015em` |
 | Section (h2)         | 1.45em (23px)  | 600        | 1.35        | Newsreader serif, tracking `-0.01em`  |
 | Subsection (h3)      | 1.18em (19px)  | 500 italic | 1.5         | Newsreader serif                      |
-| Blockquote           | 1em (16px)     | 400        | 1.75        | Newsreader serif, 2px pine border     |
+| Blockquote           | 1em (16px)     | 400        | 1.75        | Newsreader serif, 4px pine border     |
 | Meta (date, reading) | 1em            | 400        |             | 50% opacity                           |
 | Caption              | 13px           | 400        | 1.45        | `--fg-light`, centered                |
 | Inline code          | 0.92em         | 400        |             | DM Mono                               |
@@ -78,7 +78,7 @@ heavier, so nothing may ask for more. `<strong>`, `**bold**` and table headers a
   (`#8884`).
 - **One restrained link accent:** low-saturation pine green (`#2f5d50` light,
   `#7eb3a0` dark) is reserved for inline link underlines, link hover states, and
-  the `2px` blockquote left border.
+  the `4px` blockquote left border.
 - **Other color is only for meaning:** syntax highlighting (Shiki vitesse themes), diff
   marks, GitHub alerts (`> [!NOTE]`), the dev-only draft banner, and the content of
   photos and images.

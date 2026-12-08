@@ -100,34 +100,37 @@
 .prose blockquote p:last-of-type::after {
   content: close-quote;
 }
-/* Headings: calm weights (docs/style-guide.md#typography); nothing above 600 ships */
+/* Headings: serif display with calm weights (docs/style-guide.md#typography); nothing above 600 ships */
 .prose h1 {
+  --uno: font-serif;
   color: var(--fg-deeper);
   font-weight: 600;
-  font-size: 2em;
+  font-size: 2.1em;
   letter-spacing: -0.015em;
   margin-top: 0;
-  margin-bottom: 0.8888889em;
-  line-height: 1.2;
+  margin-bottom: 0.85em;
+  line-height: 1.22;
 }
 .prose h2 {
+  --uno: font-serif;
   color: var(--fg-deep);
   font-weight: 600;
-  font-size: 1.375em;
+  font-size: 1.45em;
   letter-spacing: -0.01em;
   margin-top: 2.4em;
   margin-bottom: 1em;
   line-height: 1.35;
 }
 .prose h3 {
+  --uno: font-serif;
   color: inherit;
   font-weight: 500;
   font-style: italic;
-  font-size: 1.125em;
+  font-size: 1.18em;
   margin-top: 1.6em;
   margin-bottom: 0.6em;
   line-height: 1.5;
-  opacity: 0.7;
+  opacity: 0.78;
 }
 .prose h4 {
   color: inherit;
@@ -149,7 +152,7 @@
   color: var(--fg-deep);
   font-weight: 400;
   font-size: 0.92em;
-  background-color: #aaaaaa18;
+  background-color: rgba(115, 108, 96, 0.1);
   border-radius: 0.25rem;
   padding: 0.2em 0.3em;
   margin: -0.2em 0;

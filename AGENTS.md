@@ -67,7 +67,6 @@ type: blog # blog -> /posts, note -> /notes
 lang: en # zh for Chinese posts: drives the "English only" filter and <article lang>; the feed takes every language
 tech: true # optional: technical post or technical thoughts, for the "Technical only" filter
 duration: 5min
-art: random # optional background: plum | dots | random
 draft: true # optional: dev-only, never deployed (but still public on GitHub)
 ---
 ```

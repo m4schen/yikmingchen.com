@@ -42,7 +42,7 @@ for (const variant of VARIANTS) {
     await page.waitForFunction(() => (document.querySelector('#app') as any)?.__vue_app__)
     await page.evaluate(`document.documentElement.classList.add('no-sliding')`)
     if (noArt)
-      await page.addStyleTag({ content: '[dark\\:invert], .fixed.pointer-events-none { display: none !important }' })
+      await page.addStyleTag({ content: '[data-art], .fixed.pointer-events-none { display: none !important }' })
     await page.evaluate('document.fonts.ready')
     await page.waitForTimeout(400)
     const file = `${out}/${(path.replace(/\W+/g, '-').replace(/^-|-$/g, '') || 'home')}.${variant.name}.png`

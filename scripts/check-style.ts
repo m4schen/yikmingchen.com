@@ -4,7 +4,7 @@
 //   - color: no hue utilities (text-blue-500, btn-rose...) and no chromatic hex
 //     colors in pages and components; greys are fine
 //   - weight: nothing above 600 (only 400/500/600 ship)
-//   - fonts: only sans / mono / condensed, and condensed only for magic links
+//   - fonts: only sans / serif / mono / condensed, and condensed only for magic links
 //   - Chinese: full-width punctuation, and a space between Chinese and Latin/digits
 import { readFileSync } from 'node:fs'
 import process from 'node:process'
@@ -22,7 +22,7 @@ const HUE_ATTR = new RegExp(`(?<![\\w-])(?:text|bg|border|ring|fill|stroke|decor
 const HEX = /(?:(?<=[\s"'(:[,])#|hex-)([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])/gi
 const HEAVY = /(?<![\w-])font-(?:bold|extrabold|black|[789]00)(?![\w-])|font-weight:\s*(?:bold|[789]00)/g
 // font-<family> utilities; skips CSS properties (font-size...) and weights (checked above)
-const FONT_UTILITY = /(?<![\w-])font-(?!sans|mono|condensed|normal|light|medium|semibold|thin|bold|extrabold|black|italic|size|weight|family|style|feature|display|variant|stretch|synthesis|kerning|optical|\d|\[)([a-z]+)(?![\w:-])/g
+const FONT_UTILITY = /(?<![\w-])font-(?!sans|serif|mono|condensed|normal|light|medium|semibold|thin|bold|extrabold|black|italic|size|weight|family|style|feature|display|variant|stretch|synthesis|kerning|optical|\d|\[)([a-z]+)(?![\w:-])/g
 const CJK = '\\u4E00-\\u9FFF'
 // In a Chinese sentence: a half-width mark right after a character, or "(" before one.
 // English sentences that gloss a Chinese term keep English punctuation: Knapsack (背包问题)
@@ -74,7 +74,7 @@ for (const file of files) {
     report(file, text, m.index!, `"${m[0]}" -- only weights 400/500/600 ship; use font-semibold (600)`)
 
   for (const m of text.matchAll(FONT_UTILITY))
-    report(file, text, m.index!, `font "${m[0]}" -- only font-sans, font-mono and (for magic links) font-condensed`)
+    report(file, text, m.index!, `font "${m[0]}" -- only font-sans, font-serif, font-mono and (for magic links) font-condensed`)
   if (/font-condensed/.test(text) && !CONDENSED_ALLOWED.includes(file))
     report(file, text, text.indexOf('font-condensed'), '"font-condensed" is only for magic-link chips (src/styles/markdown.css)')
 
@@ -113,8 +113,8 @@ for (const file of files) {
 
 const fonts = readFileSync('unocss.config.ts', 'utf-8').match(/fonts: *\{((?:[^{}]|\{[^{}]*\})*)\}/)?.[1] ?? ''
 const families = [...fonts.matchAll(/^\s*(\w+):/gm)].map(m => m[1])
-for (const family of families.filter(f => !['sans', 'mono', 'condensed'].includes(f)))
-  errors.push(`unocss.config.ts  font family "${family}" -- the guide allows sans, mono and condensed only`)
+for (const family of families.filter(f => !['sans', 'serif', 'mono', 'condensed'].includes(f)))
+  errors.push(`unocss.config.ts  font family "${family}" -- the guide allows sans, serif, mono and condensed only`)
 
 for (const e of errors)
   console.log(`  ERROR ${e}`)

@@ -16,7 +16,7 @@
 //   - size budgets for JS / CSS / HTML / images
 //   - privacy: drafts not deployed; no email addresses, machine paths, source maps or
 //     dot-directories; no identifying image metadata (GPS, camera, author, XMP...)
-//   - style (docs/style-guide.md): only Inter / DM Mono / Roboto Condensed at weights
+//   - style (docs/style-guide.md): only Inter / Newsreader / DM Mono / Roboto Condensed at weights
 //     <= 600 ship (plus KaTeX's own fonts for math), and the TOC sidebar appears only
 //     on pages whose source has [[toc]]
 //   - math: no KaTeX errors and no unrendered $...\command...$ LaTeX in page text
@@ -235,7 +235,7 @@ for (const { file, size } of assets) {
 }
 
 // 5. Style: the fonts that ship, and the TOC
-const FONT_FAMILIES = ['Inter', 'DM Mono', 'Roboto Condensed']
+const FONT_FAMILIES = ['Inter', 'Newsreader', 'DM Mono', 'Roboto Condensed']
 for (const cssFile of await fg('assets/*.css', { cwd: DIST, absolute: true })) {
   const css = readFileSync(cssFile, 'utf-8')
   for (const [, face] of css.matchAll(/@font-face\{([^}]*)\}/g)) {

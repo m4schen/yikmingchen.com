@@ -13,7 +13,7 @@ import {
 export default defineConfig({
   shortcuts: [
     {
-      'bg-base': 'bg-white dark:bg-black',
+      'bg-base': 'bg-[var(--c-bg)]',
       'color-base': 'text-black dark:text-white',
       'border-base': 'border-[#8884]',
     },
@@ -48,9 +48,20 @@ export default defineConfig({
     presetWind3(),
     presetWebFonts({
       provider: 'bunny',
+      timeouts: { warning: 5000, failure: 30000 },
       // Exactly the styles docs/style-guide.md allows; nothing heavier than 600 ships
       fonts: {
         sans: { name: 'Inter', weights: ['400', '500', '600', '400i', '500i'] },
+        serif: [
+          { name: 'Newsreader', weights: ['400', '600', '400i', '500i'] },
+          { name: 'Songti SC', provider: 'none' },
+          { name: 'STSong', provider: 'none' },
+          { name: 'Noto Serif CJK SC', provider: 'none' },
+          { name: 'Source Han Serif SC', provider: 'none' },
+          { name: 'Georgia', provider: 'none' },
+          { name: 'Microsoft YaHei', provider: 'none' },
+          { name: 'serif', provider: 'none' },
+        ],
         mono: 'DM Mono',
         condensed: 'Roboto Condensed',
       },

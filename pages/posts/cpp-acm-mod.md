@@ -4,7 +4,6 @@ date: '2026-03-15T00:00:00Z'
 tech: true
 lang: en
 type: note
-art: random
 duration: 5min
 description: "Short guide to the differences between ACM mode and regular LeetCode-style."
 ---

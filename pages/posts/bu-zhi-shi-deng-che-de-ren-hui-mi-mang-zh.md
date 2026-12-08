@@ -2,7 +2,6 @@
 title: "不只是等车的人会迷茫"
 date: 2024-06-27T00:00:00Z
 lang: zh
-art: random
 duration: 5min
 ---
 

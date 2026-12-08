@@ -1,9 +1,10 @@
 # Style guide
 
-The style is **typography-first minimalism**. A developer-minimal base in the spirit
-of [antfu.me](https://antfu.me) is combined with the editorial details of
-[thinkingmachines.ai](https://thinkingmachines.ai): one quiet column of text, grey
-tones instead of color for hierarchy, and playful art kept in the background.
+The style is **paper-like typography-first minimalism**. A developer-minimal base in
+the spirit of [antfu.me](https://antfu.me) is combined with the warm editorial feel of
+[thinkingmachines.ai](https://thinkingmachines.ai): a warm ivory paper surface in light
+mode, serif headings paired with readable sans-serif prose, low-saturation pine-green
+link underlines, and restrained corner ink art kept strictly off reading pages.
 
 Every rule below has a reason. If a change needs to break one, change this file in
 the same PR and say why.
@@ -37,9 +38,10 @@ the same PR and say why.
 
 ## Typography
 
-Three families, each with one job:
+Four families, each with one job:
 
-- **Inter** for all text and UI.
+- **Inter** for body prose and UI.
+- **Newsreader** for headings (`h1`, `h2`, `h3`, blog/notes tabs) and blockquotes.
 - **DM Mono** for code.
 - **Roboto Condensed** only for special compact elements, today the magic-link
   chips (`{ARCADE Lab}`, `{JHU}`). Don't use it anywhere else.
@@ -49,27 +51,35 @@ Math is the one exception: formulas use KaTeX's own fonts (see Math).
 Weights: **400, 500 and 600 only**, plus italic 400 and 500. Nothing ships
 heavier, so nothing may ask for more. `<strong>`, `**bold**` and table headers are 600.
 
-| Role                 | Size           | Weight     | Line height | Notes                           |
-| -------------------- | -------------- | ---------- | ----------- | ------------------------------- |
-| Body                 | 16px           | 400        | 1.75 (28px) | Light `#3d3d3d`, dark `#c8c8c8` |
-| Page title (h1)      | 2em (32px)     | 600        | 1.2         | Tracking `-0.015em`             |
-| Section (h2)         | 1.375em (22px) | 600        | 1.35        | Tracking `-0.01em`              |
-| Subsection (h3)      | 1.125em (18px) | 500 italic | 1.5         |                                 |
-| Meta (date, reading) | 1em            | 400        |             | 50% opacity                     |
-| Caption              | 13px           | 400        | 1.45        | `--fg-light` (`#888`), centered |
-| Inline code          | 0.92em         | 400        |             | DM Mono                         |
+| Role                 | Size           | Weight     | Line height | Notes                                 |
+| -------------------- | -------------- | ---------- | ----------- | ------------------------------------- |
+| Body                 | 16px           | 400        | 1.75 (28px) | Light `#544f49`, dark `#c8c8c8`       |
+| Page title (h1)      | 2.1em (33.6px) | 600        | 1.22        | Newsreader serif, tracking `-0.015em` |
+| Section (h2)         | 1.45em (23px)  | 600        | 1.35        | Newsreader serif, tracking `-0.01em`  |
+| Subsection (h3)      | 1.18em (19px)  | 500 italic | 1.5         | Newsreader serif                      |
+| Blockquote           | 1em (16px)     | 400        | 1.75        | Newsreader serif, 2px pine border     |
+| Meta (date, reading) | 1em            | 400        |             | 50% opacity                           |
+| Caption              | 13px           | 400        | 1.45        | `--fg-light`, centered                |
+| Inline code          | 0.92em         | 400        |             | DM Mono                               |
 
-- `*emphasis*` is Inter italic, not a serif.
-- **Chinese** uses the system font after Inter: PingFang SC, Hiragino Sans GB,
-  Noto Sans CJK SC, then Microsoft YaHei, at the same sizes. Never ship a CJK web
-  font; they are megabytes.
+- `*emphasis*` in body text is Inter italic.
+- **Chinese** uses system fonts without shipping a CJK web font: sans prose falls
+  back to PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, then Microsoft YaHei;
+  serif headings fall back to Songti SC, STSong, Noto Serif CJK SC, Source Han
+  Serif SC, and skip jagged Windows SimSun via Microsoft YaHei.
 
 ## Color
 
-- **Monochrome.** Text is black or grey on white (`#fff`), and white or grey on
-  near-black (`#050505`) in dark mode. Lower emphasis comes from grey or opacity
-  (`op50`, `op75`). Borders use `border-base` (`#8884`).
-- **Color is only for meaning:** syntax highlighting (Shiki vitesse themes), diff
+- **Warm paper light, quiet black dark.** Light mode uses warm ivory (`#faf9f5`)
+  with warm ink text (`#544f49` prose, `#24211e` bold/h2, `#0a0908` links/h1 —
+  preserving WCAG AAA readability and crisp prose-to-link contrast) and a soft warm
+  code block tint (`#f2efe8`). Dark mode stays near-black (`#050505`) with neutral
+  light grey text (`#c8c8c8`, headings `#fff`). Text selection stays neutral grey
+  (`#8884`).
+- **One restrained link accent:** low-saturation pine green (`#2f5d50` light,
+  `#7eb3a0` dark) is reserved for inline link underlines, link hover states, and
+  the `2px` blockquote left border.
+- **Other color is only for meaning:** syntax highlighting (Shiki vitesse themes), diff
   marks, GitHub alerts (`> [!NOTE]`), the dev-only draft banner, and the content of
   photos and images.
 - **No hue utilities** (`text-blue-500`, `bg-rose`, `btn-blue`...) in pages or
@@ -78,10 +88,12 @@ heavier, so nothing may ask for more. `<strong>`, `**bold**` and table headers a
 
 ## Links and navigation
 
-- **Inline links** use the strong text color and the surrounding weight, with a 1px
-  underline at `rgba(125, 125, 125, 0.4)`, offset 3px. On hover the underline turns
-  solid. Links styled as tabs or buttons opt out with `no-underline!`.
-  External links open in a new tab; markdown does this automatically.
+- **Inline links** keep the exact font size and weight of surrounding prose
+  (`font-weight: inherit`), with crisp ink text and a `1.5px` pine-green underline
+  (`--link-underline`, offset `4px` so it clears Chinese strokes). On hover both
+  text and underline shift to solid `--link-accent`. Links styled as tabs or
+  buttons opt out with `no-underline!`. External links open in a new tab; markdown
+  does this automatically.
 - **People and organizations** use magic links (`{Name}`), defined in
   `vite.config.ts`.
 - **Nav bar:** words for site sections (Blog, Projects). Icons only for the photos
@@ -100,11 +112,12 @@ heavier, so nothing may ask for more. `<strong>`, `**bold**` and table headers a
 
 ## Motion and background art
 
-- **Art is opt-in per page** with `art: plum | dots | random`, and allowed on any
-  page, posts included. It must stay low contrast, sit behind the content, never be
-  interactive, show a still frame under reduced motion, and stay within the
-  `pnpm perf` budget. Write new art in the style of `ArtDots.vue`: 2D canvas,
-  capped frame rate.
+- **Art is opt-in on landing/index pages only** (`/`, `/index-zh`, `/posts`, `/notes`)
+  with `art: plum`. Long-form posts and content pages stay quiet paper with no
+  background canvas. `ArtPlum.vue` grows only two restrained corner sprigs on wide
+  screens (`>= 1024px`) with a hard margin guard so it never enters the `65ch` text
+  column, stops once grown (0% idle CPU), and renders a still frame under
+  `prefers-reduced-motion`.
 - **Entrance animation** is the staggered `slide-enter` fade only. Add no other
   page animations.
 - **Outlined text decoration** (the large year numbers on the blog list, the
@@ -149,17 +162,17 @@ heavier, so nothing may ask for more. `<strong>`, `**bold**` and table headers a
 The mechanical rules are checked; `pnpm check` and CI fail when one breaks.
 
 - `pnpm lint:style` (`scripts/check-style.ts`) reads the source: no hue color
-  utilities and no chromatic hex colors in pages and components, no weight above
-  600, only the three font families (condensed only for magic links), and the
-  Chinese punctuation and spacing rules. Its exceptions are listed at the top of the
-  script, each with a reason.
-- `pnpm verify` reads the built site: only Inter, DM Mono and Roboto Condensed at
-  weights up to 600 ship (KaTeX's fonts excepted), a TOC sidebar appears only on
-  pages that ask for one, KaTeX rendered every formula, and no raw `$...$` LaTeX is
-  left in page text.
+  utilities and no chromatic hex colors in pages and components (tokens live in
+  `src/styles/`), no weight above 600, only the four font families (condensed only
+  for magic links), and the Chinese punctuation and spacing rules. Its exceptions
+  are listed at the top of the script, each with a reason.
+- `pnpm verify` reads the built site: only Inter, Newsreader, DM Mono and Roboto
+  Condensed at weights up to 600 ship (KaTeX's fonts excepted), a TOC sidebar
+  appears only on pages that ask for one, KaTeX rendered every formula, and no raw
+  `$...$` LaTeX is left in page text.
 - `pnpm test:e2e` checks the margin TOC, scrolling tables on phones, math rendering
   (and no KaTeX stylesheet on pages without math), and the reduced-motion still
-  frame of the dots background.
+  frame of `ArtPlum` (plus no background art on post pages).
 
 ## Reference
 

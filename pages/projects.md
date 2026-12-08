@@ -3,7 +3,6 @@ title: Projects - Yiming Chen
 display: Projects
 description: List of projects that I am proud of
 wrapperClass: 'text-center'
-art: dots
 projects:
   Current Focus:
     - name: "Genki — Personal Health Records / Genki - 个人健康档案"
@@ -11,7 +10,6 @@ projects:
       excerpt: "On-device health archive / 端侧健康档案（Vision OCR + HealthKit）"
       icon: "i-ph-heartbeat"
       link: "/genki"
-
 ---
 
 <!-- @layout-full-width -->

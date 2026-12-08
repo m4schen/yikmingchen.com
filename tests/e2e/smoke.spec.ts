@@ -156,23 +156,24 @@ test('photos open in a preview and close on Escape', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test('dots background animates, and holds still under reduced motion', async ({ page }) => {
-  // Cheap checksum of the ArtDots canvas (src/components/ArtDots.vue)
-  const frame = () => page.locator('[dark\\:invert] canvas').evaluate((canvas: HTMLCanvasElement) => {
+test('plum background renders on index pages, holds still under reduced motion, and stays off posts', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await visit(page, '/')
+
+  const checksum = () => page.locator('[data-art="plum"] canvas').evaluate((canvas: HTMLCanvasElement) => {
     const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
     let sum = 0
     for (let i = 3; i < data.length; i += 4)
       sum = (sum + data[i] * (i % 9973)) % 2147483647
     return sum
   })
-  await visit(page, '/projects')
-  const first = await frame()
-  await page.waitForTimeout(600)
-  expect(await frame()).not.toBe(first)
 
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.waitForTimeout(300)
-  const still = await frame()
-  await page.waitForTimeout(600)
-  expect(await frame()).toBe(still)
+  await expect.poll(checksum).toBeGreaterThan(0)
+  const still = await checksum()
+  await page.waitForTimeout(400)
+  expect(await checksum()).toBe(still)
+
+  await visit(page, '/posts/why-am-i-blogging-again')
+  await expect(page.locator('[data-art="plum"]')).toHaveCount(0)
 })

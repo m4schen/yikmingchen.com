@@ -53,7 +53,7 @@ export default defineConfig({
       fonts: {
         sans: { name: 'Inter', weights: ['400', '500', '600', '400i', '500i'] },
         serif: [
-          { name: 'Newsreader', weights: ['400', '600', '400i', '500i'] },
+          { name: 'Newsreader', weights: ['400', '500', '400i', '500i'] },
           { name: 'Songti SC', provider: 'none' },
           { name: 'STSong', provider: 'none' },
           { name: 'Noto Serif CJK SC', provider: 'none' },

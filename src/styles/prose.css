@@ -11,16 +11,11 @@
   line-height: 1.75;
 }
 .prose [class~='lead'] {
-  color: #4b5563;
+  color: var(--fg);
   font-size: 1.25em;
   line-height: 1.6;
   margin-top: 1.2em;
   margin-bottom: 1.2em;
-}
-.prose a {
-  color: var(--fg-deeper);
-  text-decoration: none;
-  font-weight: 500;
 }
 .prose strong {
   color: var(--fg-deep);
@@ -61,7 +56,7 @@
   content: counter(list-item, var(--list-counter-style, decimal)) '.';
   position: absolute;
   font-weight: 400;
-  color: #6b7280;
+  color: var(--fg-light);
   left: 0;
 }
 .prose ul > li {
@@ -71,7 +66,7 @@
 .prose ul > li::before {
   content: '';
   position: absolute;
-  background-color: #d1d5db;
+  background-color: rgba(125, 125, 125, 0.35);
   border-radius: 50%;
   width: 0.375em;
   height: 0.375em;
@@ -83,29 +78,12 @@
   margin-top: 3em;
   margin-bottom: 3em;
 }
-.prose blockquote {
-  font-weight: 500;
-  font-style: italic;
-  color: inherit;
-  border-left-width: 0.25rem;
-  border-color: rgba(125, 125, 125, 0.3);
-  quotes: '\201C' '\201D' '\2018' '\2019';
-  margin-top: 1.6em;
-  margin-bottom: 1.6em;
-  padding-left: 1em;
-}
-.prose blockquote p:first-of-type::before {
-  content: open-quote;
-}
-.prose blockquote p:last-of-type::after {
-  content: close-quote;
-}
-/* Headings: serif display with calm weights (docs/style-guide.md#typography); nothing above 600 ships */
+/* Headings: Newsreader 500 display; nothing above 600 ships */
 .prose h1 {
   --uno: font-serif;
   color: var(--fg-deeper);
-  font-weight: 600;
-  font-size: 2.1em;
+  font-weight: 500;
+  font-size: 2.18em;
   letter-spacing: -0.015em;
   margin-top: 0;
   margin-bottom: 0.85em;
@@ -114,8 +92,8 @@
 .prose h2 {
   --uno: font-serif;
   color: var(--fg-deep);
-  font-weight: 600;
-  font-size: 1.45em;
+  font-weight: 500;
+  font-size: 1.48em;
   letter-spacing: -0.01em;
   margin-top: 2.4em;
   margin-bottom: 1em;
@@ -131,6 +109,10 @@
   margin-bottom: 0.6em;
   line-height: 1.5;
   opacity: 0.78;
+}
+[lang='zh'] .prose h3,
+.prose[lang='zh'] h3 {
+  font-style: normal;
 }
 .prose h4 {
   color: inherit;
@@ -152,16 +134,13 @@
   color: var(--fg-deep);
   font-weight: 400;
   font-size: 0.92em;
-  background-color: rgba(115, 108, 96, 0.1);
+  background-color: rgba(120, 118, 112, 0.08);
   border-radius: 0.25rem;
   padding: 0.2em 0.3em;
   margin: -0.2em 0;
 }
-.prose a code {
-  color: #111827;
-}
 .prose pre {
-  color: #e5e7eb;
+  color: inherit;
   overflow-x: auto;
   font-size: 0.875em;
   line-height: 1.7142857;

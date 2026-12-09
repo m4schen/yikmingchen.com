@@ -1,7 +1,7 @@
 :root {
-  --c-bg: #faf9f5;
-  --c-scrollbar: #eae6dd;
-  --c-scrollbar-hover: #c9c3b8;
+  --c-bg: #fdfdfc;
+  --c-scrollbar: #ebebea;
+  --c-scrollbar-hover: #cfcfcc;
   color-scheme: light dark;
 }
 

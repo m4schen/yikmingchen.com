@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import type { Fn } from '@vueuse/core'
 
-// Restores the original organic 1px binary-branching plum morphology (#88888825,
-// works identically in light and dark without theme redraws), while constraining
-// growth to the left/right margins outside the centered 65ch reading column.
+// 1px binary-branching plum confined to the side margins outside the 65ch column.
 const r180 = Math.PI
 const r90 = Math.PI / 2
 const r15 = Math.PI / 12

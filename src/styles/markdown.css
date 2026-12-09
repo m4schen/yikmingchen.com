@@ -7,7 +7,7 @@
 }
 
 html:not(.dark) .shiki {
-  background-color: #f2efe8;
+  background-color: #f6f6f4;
 }
 
 html:not(.dark) .shiki,
@@ -41,10 +41,10 @@ html:not(.dark) .shiki span {
 }
 
 .prose {
-  --fg-light: #878179;
-  --fg: #544f49;
-  --fg-deep: #24211e;
-  --fg-deeper: #0a0908;
+  --fg-light: #7c7a76;
+  --fg: #444240;
+  --fg-deep: #1e1d1c;
+  --fg-deeper: #090908;
   --link-accent: #2f5d50;
   --link-underline: rgba(47, 93, 80, 0.52);
 
@@ -134,10 +134,13 @@ h6:focus .header-anchor {
   --uno: font-serif;
   font-weight: 400;
   font-style: normal;
+  color: inherit;
   line-height: 1.75em;
   border-left-width: 4px;
   border-left-color: var(--link-underline);
   padding: 0.35em 1em;
+  margin-top: 1.6em;
+  margin-bottom: 1.6em;
   margin-left: -1.1em;
 }
 
@@ -151,14 +154,6 @@ h6:focus .header-anchor {
 
 .prose blockquote > :last-child {
   margin-bottom: 0;
-}
-
-.prose blockquote p:first-of-type::before {
-  content: none;
-}
-
-.prose blockquote p:first-of-type::after {
-  content: none;
 }
 
 .prose s {

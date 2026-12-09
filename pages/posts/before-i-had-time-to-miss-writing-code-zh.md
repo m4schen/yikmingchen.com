@@ -3,7 +3,6 @@ title: "我还没来得及怀念手写代码"
 date: 2026-10-17T00:00:00Z
 tech: true
 lang: zh
-art: random
 duration: 5min
 description: "在 Agent 逐渐成为主要代码编写者的时代，一个 Junior Engineer 对编程、工程 Taste 的思考。"
 ---

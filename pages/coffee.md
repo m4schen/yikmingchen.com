@@ -3,7 +3,6 @@ title: Coffee Chat - Yiming Chen
 display: Coffee Chat
 subtitle: Monthly office hours for real conversations
 description: Monthly virtual (or Shenzhen) coffee chats with Yiming Chen
-art: random
 ---
 
 Inspired by Cal Newport's _Digital Minimalism_, I keep a small, dedicated window each month for real conversations—rather than endless fragmented texting.

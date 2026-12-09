@@ -2,7 +2,6 @@
 title: Media Consumption - Yiming Chen
 display: Media Consumption
 description: Yiming's Media Consumptioann
-art: random
 ---
 
 One's life span is around 29,000 days, or 696,000 hours.

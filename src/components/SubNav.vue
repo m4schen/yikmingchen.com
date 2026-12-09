@@ -21,7 +21,7 @@ const route = useRoute()
       </button>
     </div>
 
-    <div mb-0 flex="~ col gap-1 sm:row sm:gap-3 wrap" text-3xl>
+    <div mb-0 flex="~ col gap-1 sm:row sm:gap-3 wrap" text-3xl font-serif>
       <RouterLink to="/posts" class="!no-underline" :class="route.path === '/posts' ? activeStyle : inactiveStyle">
         Blog
       </RouterLink>

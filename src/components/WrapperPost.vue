@@ -76,15 +76,8 @@ onMounted(() => {
 })
 
 const ArtComponent = computed(() => {
-  let art = frontmatter.art
-  if (art === 'random')
-    art = Math.random() > 0.5 ? 'plum' : 'dots'
-  if (typeof window !== 'undefined') {
-    if (art === 'plum')
-      return defineAsyncComponent(() => import('./ArtPlum.vue'))
-    else if (art === 'dots')
-      return defineAsyncComponent(() => import('./ArtDots.vue'))
-  }
+  if (typeof window !== 'undefined' && frontmatter.art === 'plum')
+    return defineAsyncComponent(() => import('./ArtPlum.vue'))
   return undefined
 })
 </script>

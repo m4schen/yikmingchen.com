@@ -5,7 +5,6 @@ tech: true
 type: blog
 lang: en
 duration: 3min
-art: random
 description: "I couldn't finish an email without AI anymore. So I'm writing again, to get my own words back."
 ---
 

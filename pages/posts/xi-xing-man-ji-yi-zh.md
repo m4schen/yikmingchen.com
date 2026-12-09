@@ -2,7 +2,6 @@
 title: "西行漫记（一）：语言与乡音"
 date: 2025-05-25T00:00:00Z
 lang: zh
-art: random
 duration: 5min
 ---
 

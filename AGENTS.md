@@ -12,10 +12,10 @@ pnpm install          # Node 24 LTS (.nvmrc); pnpm version pinned by "packageMan
 pnpm dev              # http://localhost:3333 with hot reload
 pnpm check            # everything CI runs: lint -> lint:style -> build -> typecheck -> verify -> test:e2e
 pnpm lint --fix       # ESLint (@antfu/eslint-config) also formats; there is no Prettier
-pnpm lint:style       # docs/style-guide.md rules: colors, weights, fonts, Chinese punctuation
+pnpm lint:style [files] # docs/style-guide.md rules (pass paths for post-scoped check)
 pnpm build            # -> dist/, byte-for-byte what gets deployed
 pnpm typecheck        # vue-tsc; needs the .d.ts files a build or dev run generates
-pnpm verify           # checks dist/: every page rendered, links, og images, size budgets
+pnpm verify [--only …]# checks dist/: rendered pages, links, og images, budgets (--only for posts)
 pnpm test:e2e         # Playwright against dist/ served with GitHub Pages rules
 pnpm serve:dist       # browse the real artifact at http://127.0.0.1:4173
 pnpm perf [routes]    # CPU / fps / bytes per page (--mobile, --cpu 4); before and after perf work
@@ -26,7 +26,10 @@ One-time setup for e2e: `pnpm exec playwright install chromium`.
 
 ## Definition of done
 
-A change is done when `pnpm check` passes. A clean compile is not enough. If the
+A change is done when `pnpm check` passes (or for post-only edits, scoped `eslint`,
+`pnpm lint:style <post>`, `pnpm build`, and `pnpm verify --only <post>` — which is also
+how `.github/workflows/ci.yml` scopes post-only and docs-only runs via `scripts/ci-scope.ts`).
+A clean compile is not enough. If the
 change is visible, it follows `docs/style-guide.md`, and you have looked at it on
 `pnpm serve:dist` (light and dark, desktop and ~375px wide). If the change could affect speed, paste `pnpm perf` numbers from before
 and after. `.claude/skills/verify-site/SKILL.md` has the full procedure.
@@ -67,7 +70,6 @@ type: blog # blog -> /posts, note -> /notes
 lang: en # zh for Chinese posts: drives the "English only" filter and <article lang>; the feed takes every language
 tech: true # optional: technical post or technical thoughts, for the "Technical only" filter
 duration: 5min
-art: random # optional background: plum | dots | random
 draft: true # optional: dev-only, never deployed (but still public on GitHub)
 ---
 ```

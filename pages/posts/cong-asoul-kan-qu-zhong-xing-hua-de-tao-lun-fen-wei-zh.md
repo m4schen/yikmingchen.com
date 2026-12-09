@@ -2,7 +2,6 @@
 title: "A-SOUL 评论区里的自由与群体认同"
 date: 2021-07-23T00:00:00Z
 lang: zh
-art: random
 duration: 5min
 ---
 

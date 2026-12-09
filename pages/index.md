@@ -1,7 +1,7 @@
 ---
 title: Mason (Yiming) Chen
 description: Mason (Yiming) Chen's Personal Homepage
-art: random
+art: plum
 ---
 
 <div op50 text-sm mb-4 flex items-center gap-2>

@@ -1,6 +1,6 @@
 ---
 title: Notes - Yiming Chen
-art: random
+art: plum
 display: ''
 ---
 

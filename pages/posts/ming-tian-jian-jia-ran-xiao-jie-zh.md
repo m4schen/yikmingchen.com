@@ -2,7 +2,6 @@
 title: "明天见，嘉然小姐"
 date: 2021-08-25T00:00:00Z
 lang: zh
-art: random
 duration: 5min
 ---
 

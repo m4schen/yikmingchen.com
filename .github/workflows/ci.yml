@@ -1,6 +1,7 @@
-# One pipeline for PRs and main. Every run lints, builds, typechecks, verifies the
-# built site, and smoke-tests it in a browser. On main, the exact dist/ that
-# passed those checks is deployed to GitHub Pages.
+# Scoped CI for PRs and main.
+#   - docs:  only changed markdown lint (skips build, typecheck, verify, e2e, deploy)
+#   - posts: post-scoped lint/style, build, post-scoped verify (skips typecheck & e2e; still deploys on main)
+#   - full:  full lint, lint:style, build, typecheck, verify, Playwright e2e, and deploy on main
 name: CI
 
 on:
@@ -17,8 +18,36 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    name: Detect change scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      scope: ${{ steps.scope.outputs.scope }}
+      lint_files: ${{ steps.scope.outputs.lint_files }}
+      style_files: ${{ steps.scope.outputs.style_files }}
+      verify_args: ${{ steps.scope.outputs.verify_args }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - id: scope
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "scope=full" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          BASE="${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}"
+          node scripts/ci-scope.ts "$BASE" "${{ github.sha }}"
+
   build:
-    name: Lint, build, typecheck, verify
+    name: Lint, build, verify
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -33,13 +62,26 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm lint
+      - name: Lint (full)
+        if: needs.changes.outputs.scope == 'full'
+        run: pnpm lint
 
-      - run: pnpm lint:style
+      - name: Lint (changed files)
+        if: needs.changes.outputs.scope != 'full' && needs.changes.outputs.lint_files != ''
+        run: pnpm exec eslint ${{ needs.changes.outputs.lint_files }}
+
+      - name: Style lint (full)
+        if: needs.changes.outputs.scope == 'full'
+        run: pnpm lint:style
+
+      - name: Style lint (changed posts)
+        if: needs.changes.outputs.scope == 'posts' && needs.changes.outputs.style_files != ''
+        run: pnpm lint:style ${{ needs.changes.outputs.style_files }}
 
       # UnoCSS downloads web fonts from bunny.net when these are missing; caching
       # them keeps builds off the network unless the font config changes
       - name: Cache web fonts
+        if: needs.changes.outputs.scope != 'docs'
         uses: actions/cache@v6
         with:
           path: |
@@ -47,14 +89,25 @@ jobs:
             node_modules/.cache/unocss/fonts
           key: webfonts-${{ hashFiles('unocss.config.ts') }}
 
-      - run: pnpm build
+      - name: Build site
+        if: needs.changes.outputs.scope != 'docs'
+        run: pnpm build
 
       # After the build: it generates auto-imports.d.ts / components.d.ts
-      - run: pnpm typecheck
+      - name: Typecheck
+        if: needs.changes.outputs.scope == 'full'
+        run: pnpm typecheck
 
-      - run: pnpm verify
+      - name: Verify built site (full)
+        if: needs.changes.outputs.scope == 'full'
+        run: pnpm verify
+
+      - name: Verify built posts (scoped)
+        if: needs.changes.outputs.scope == 'posts'
+        run: pnpm verify --only ${{ needs.changes.outputs.verify_args }}
 
       - name: Upload dist for the e2e job
+        if: needs.changes.outputs.scope == 'full'
         uses: actions/upload-artifact@v7
         with:
           name: dist
@@ -62,14 +115,15 @@ jobs:
           retention-days: 7
 
       - name: Upload dist for GitHub Pages
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.changes.outputs.scope != 'docs'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   e2e:
     name: Browser smoke tests
-    needs: build
+    needs: [changes, build]
+    if: needs.changes.outputs.scope == 'full'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -105,8 +159,8 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [build, e2e]
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.changes.outputs.scope != 'docs' && needs.build.result == 'success' && (needs.e2e.result == 'success' || needs.e2e.result == 'skipped')
+    needs: [changes, build, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

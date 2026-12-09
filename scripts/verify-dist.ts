@@ -1,7 +1,9 @@
 // Verifies the built site in dist/ -- the exact artifact GitHub Pages serves.
 // Run after `pnpm build`. Exits 1 on any error; warnings never fail.
 //
-// Usage: pnpm verify
+// Usage:
+//   pnpm verify                              (full site check)
+//   pnpm verify --only pages/posts/foo.md …  (fast post-scoped check for content PRs)
 //
 // Checks:
 //   - every static page in pages/ was rendered, plus 404.html, CNAME, feed.xml
@@ -16,9 +18,9 @@
 //   - size budgets for JS / CSS / HTML / images
 //   - privacy: drafts not deployed; no email addresses, machine paths, source maps or
 //     dot-directories; no identifying image metadata (GPS, camera, author, XMP...)
-//   - style (docs/style-guide.md): only Inter / Newsreader / DM Mono / Roboto Condensed at weights
-//     <= 600 ship (plus KaTeX's own fonts for math), and the TOC sidebar appears only
-//     on pages whose source has [[toc]]
+//   - style (docs/style-guide.md): only Inter (<=600) / Newsreader (<=500) / DM Mono (400)
+//     / Roboto Condensed (400) ship (plus KaTeX's own fonts for math), and the TOC sidebar
+//     appears only on pages whose source has [[toc]]
 //   - math: no KaTeX errors and no unrendered $...\command...$ LaTeX in page text
 import { Buffer } from 'node:buffer'
 import { readFileSync, statSync } from 'node:fs'
@@ -32,6 +34,34 @@ import { resolveRequest } from './serve-dist'
 
 const DIST = resolve('dist')
 const DOMAIN = `https://${readFileSync('CNAME', 'utf-8').trim()}`
+
+// Optional `--only <file-or-route>...` scopes expensive full-site scans (per-page HTML/privacy
+// and Exif image checks) to the touched post(s) and their assets, while still checking required
+// outputs, feed coverage, and rendering of every route.
+const rawArgs = process.argv.slice(2)
+const onlyIdx = rawArgs.indexOf('--only')
+const onlyArgs = onlyIdx >= 0 ? rawArgs.slice(onlyIdx + 1).filter(a => a && a !== '--') : []
+const scoped = onlyArgs.length > 0
+const scopedRoutes = new Set<string>()
+const scopedImages = new Set<string>()
+for (const arg of onlyArgs) {
+  if (/\.(?:jpe?g|png|webp|svg)$/i.test(arg)) {
+    scopedImages.add(arg.replace(/^public\//, ''))
+  }
+  else if (arg.startsWith('pages/')) {
+    if (!arg.includes('[')) {
+      scopedRoutes.add(arg.replace(/^pages/, '').replace(/\.(?:md|vue)$/, '').replace(/\/index$/, '') || '/')
+    }
+  }
+  else if (arg.startsWith('/')) {
+    scopedRoutes.add(arg.replace(/\/$/, '') || '/')
+  }
+}
+if (scoped) {
+  // Post edits also affect the blog/notes index lists
+  scopedRoutes.add('/posts')
+  scopedRoutes.add('/notes')
+}
 
 // Budgets sit ~15% above the current size, so regressions fail loudly.
 // Raise one only on purpose, and say why in the commit message.
@@ -120,7 +150,10 @@ if (feedXml) {
 }
 
 // 3. Per-page checks + link graph
-const htmlFiles = await fg('**/*.html', { cwd: DIST, absolute: true, ignore: ['admin/**'] })
+const allHtmlFiles = await fg('**/*.html', { cwd: DIST, absolute: true, ignore: ['admin/**'] })
+const htmlFiles = scoped
+  ? allHtmlFiles.filter(f => scopedRoutes.has(urlToPath(f)))
+  : allHtmlFiles
 const pages = new Map<string, { anchors: string[], resources: string[] }>()
 
 for (const file of htmlFiles) {
@@ -176,32 +209,36 @@ for (const file of htmlFiles) {
   }
 }
 
-// Crawl from / to tell reachable pages from orphans
+// Crawl from / to tell reachable pages from orphans (full runs only; scoped runs check links directly)
 const reachable = new Set<string>()
-const queue = ['/']
-while (queue.length) {
-  const path = queue.shift()!
-  if (reachable.has(path) || !pages.has(path))
-    continue
-  reachable.add(path)
-  for (const href of pages.get(path)!.anchors) {
-    const local = toInternal(href)
-    if (local && resolveInternal(local))
-      queue.push(local.replace(/\/$/, '') || '/')
+if (!scoped) {
+  const queue = ['/']
+  while (queue.length) {
+    const path = queue.shift()!
+    if (reachable.has(path) || !pages.has(path))
+      continue
+    reachable.add(path)
+    for (const href of pages.get(path)!.anchors) {
+      const local = toInternal(href)
+      if (local && resolveInternal(local))
+        queue.push(local.replace(/\/$/, '') || '/')
+    }
   }
 }
 
 for (const [path, { anchors }] of pages) {
-  const report = reachable.has(path) ? error : warn
+  const report = (scoped || reachable.has(path)) ? error : warn
   for (const href of anchors) {
     const local = toInternal(href)
     if (local && !resolveInternal(local))
       report(`${path}: broken link ${href}`)
   }
 }
-const orphans = [...pages.keys()].filter(p => !reachable.has(p) && p !== '/404')
-if (orphans.length)
-  warn(`deployed but not linked from anywhere: ${orphans.sort().join(', ')}`)
+if (!scoped) {
+  const orphans = [...pages.keys()].filter(p => !reachable.has(p) && p !== '/404')
+  if (orphans.length)
+    warn(`deployed but not linked from anywhere: ${orphans.sort().join(', ')}`)
+}
 
 // 4. Size budgets
 const indexHtml = readFileSync(join(DIST, 'index.html'), 'utf-8')
@@ -234,19 +271,33 @@ for (const { file, size } of assets) {
     error(`${file} is ${kb(size)} (budget ${kb(BUDGET.image)}) -- photos: \`pnpm organize-photos\`, other images: \`pnpm compress\``)
 }
 
-// 5. Style: the fonts that ship, and the TOC
-const FONT_FAMILIES = ['Inter', 'Newsreader', 'DM Mono', 'Roboto Condensed']
-for (const cssFile of await fg('assets/*.css', { cwd: DIST, absolute: true })) {
-  const css = readFileSync(cssFile, 'utf-8')
-  for (const [, face] of css.matchAll(/@font-face\{([^}]*)\}/g)) {
-    const family = face.match(/font-family:"?([^";]+)/)?.[1]
-    const weight = Number(face.match(/font-weight:(\d+)/)?.[1] ?? 400)
-    if (family?.startsWith('KaTeX_'))
-      continue // math fonts: loaded only by pages with math (docs/style-guide.md#math)
-    if (family && !FONT_FAMILIES.includes(family))
-      error(`${relative(DIST, cssFile)}: ships font "${family}" -- the guide allows ${FONT_FAMILIES.join(', ')}`)
-    if (weight > 600)
-      error(`${relative(DIST, cssFile)}: ships ${family} ${weight} -- nothing above 600`)
+// 5. Style: exact allowed font families + per-family weight caps, and the TOC
+const FONT_MAX_WEIGHT: Record<string, number> = {
+  'Inter': 600,
+  'Newsreader': 500,
+  'DM Mono': 400,
+  'Roboto Condensed': 400,
+}
+if (!scoped) {
+  const shippedFamilies = new Set<string>()
+  for (const cssFile of await fg('assets/*.css', { cwd: DIST, absolute: true })) {
+    const css = readFileSync(cssFile, 'utf-8')
+    for (const [, face] of css.matchAll(/@font-face\{([^}]*)\}/g)) {
+      const family = face.match(/font-family:"?([^";]+)/)?.[1]
+      const weight = Number(face.match(/font-weight:(\d+)/)?.[1] ?? 400)
+      if (family?.startsWith('KaTeX_'))
+        continue // math fonts: loaded only by pages with math (docs/style-guide.md#math)
+      if (family && !(family in FONT_MAX_WEIGHT))
+        error(`${relative(DIST, cssFile)}: ships font "${family}" -- allowed: ${Object.keys(FONT_MAX_WEIGHT).join(', ')}`)
+      else if (family && weight > FONT_MAX_WEIGHT[family])
+        error(`${relative(DIST, cssFile)}: ships ${family} ${weight} -- max allowed is ${FONT_MAX_WEIGHT[family]}`)
+      if (family)
+        shippedFamilies.add(family)
+    }
+  }
+  for (const required of Object.keys(FONT_MAX_WEIGHT)) {
+    if (!shippedFamilies.has(required))
+      error(`missing shipped font "${required}" -- web font fetch likely failed during build`)
   }
 }
 // [[toc]] in markdown, or <ListProjects>, which lists its categories the same way
@@ -302,7 +353,19 @@ for (const file of await fg('**/*', { cwd: DIST, dot: true, onlyFiles: false }))
     error(`${file}: source map deployed`)
 }
 
-for (const file of await fg('**/*.{html,js,css,xml,atom,json,txt,svg}', { cwd: DIST, absolute: true })) {
+const textFilesToScan = scoped
+  ? [...htmlFiles, join(DIST, 'feed.xml'), join(DIST, 'feed.atom'), join(DIST, 'feed.json')].filter((f) => {
+      try {
+        statSync(f)
+        return true
+      }
+      catch {
+        return false
+      }
+    })
+  : await fg('**/*.{html,js,css,xml,atom,json,txt,svg}', { cwd: DIST, absolute: true })
+
+for (const file of textFilesToScan) {
   const text = readFileSync(file, 'utf-8')
   const rel = relative(DIST, file)
   const email = text.match(/[\w.%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/i)?.[0]
@@ -320,7 +383,19 @@ for (const file of await fg('**/*.{html,js,css,xml,atom,json,txt,svg}', { cwd: D
   }
 }
 
-for (const file of await fg('**/*.{jpg,jpeg,png,webp}', { cwd: DIST, absolute: true, caseSensitiveMatch: false })) {
+const imageFilesToScan = scoped
+  ? [...scopedImages].map(rel => join(DIST, rel)).filter((f) => {
+      try {
+        statSync(f)
+        return /\.(?:jpe?g|png|webp)$/i.test(f)
+      }
+      catch {
+        return false
+      }
+    })
+  : await fg('**/*.{jpg,jpeg,png,webp}', { cwd: DIST, absolute: true, caseSensitiveMatch: false })
+
+for (const file of imageFilesToScan) {
   const found = imageMetadata(readFileSync(file))
   if (found.length)
     error(`${relative(DIST, file)}: image metadata ${found.join(', ')} -- photos: \`pnpm organize-photos\`, other images: re-export without metadata`)
@@ -328,7 +403,9 @@ for (const file of await fg('**/*.{jpg,jpeg,png,webp}', { cwd: DIST, absolute: t
 
 // Report
 const topJs = assets.filter(a => a.file.endsWith('.js')).slice(0, 5)
-console.log(`verify: ${htmlFiles.length} pages, ${reachable.size} reachable from /`)
+console.log(scoped
+  ? `verify (scoped): ${htmlFiles.length} page(s), ${imageFilesToScan.length} image(s)`
+  : `verify: ${htmlFiles.length} pages, ${reachable.size} reachable from /`)
 console.log(`largest JS: ${topJs.map(a => `${a.file.replace(/^assets\//, '')} ${kb(a.size)}`).join(', ')}`)
 for (const w of warnings)
   console.log(`  warn  ${w}`)

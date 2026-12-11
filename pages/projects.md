@@ -1,5 +1,5 @@
 ---
-title: Projects - Yiming Chen
+title: Projects - Mason Chen
 display: Projects
 description: List of projects that I am proud of
 wrapperClass: 'text-center'

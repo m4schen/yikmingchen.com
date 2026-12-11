@@ -1,5 +1,5 @@
 ---
-title: Notes - Yiming Chen
+title: Notes - Mason Chen
 art: plum
 display: ''
 ---

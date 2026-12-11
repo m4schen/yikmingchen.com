@@ -68,6 +68,15 @@ SC / Source Han Serif SC / Microsoft YaHei).
 
 - **Inline links:** inherit prose weight, 1.5px `--link-underline` (`offset: 4px`),
   solid `--link-accent` on hover. Opt out on tabs/buttons with `no-underline!`.
+- **Standalone action links & external tools:** no third-party iframes, rounded pill
+  buttons, or shadowed cards. Elevate a primary external action (such as
+  `<CoffeeBookingCard>`) through typography alone: Newsreader serif (`~1.2–1.3em`),
+  the same 1.5px `--link-underline` / `--link-accent` hover, a quiet
+  `i-carbon-arrow-up-right` (`↗`, matching external redirects in `ListPosts.vue`), and an
+  optional faint mono URL on desktop to anchor the `65ch` column. Keep dynamic details
+  (hours, duration, meeting tools) in the external tool—never duplicate them in static
+  copy. Leave internal links arrow-free (`> cd ..` is a monospace shell prompt, not an
+  arrow).
 - **Nav bar:** words for main sections (Blog, Projects); icons for photos, external
   profiles, RSS, and theme toggle. At most ~6 items, no dropdowns.
 - **Images:** no shadows, no borders, max `4px` radius, short centered captions,
@@ -87,6 +96,15 @@ SC / Source Han Serif SC / Microsoft YaHei).
   a post.
 - **Chinese:** full-width punctuation (`，。：；！？「」（）`), space between Chinese
   and Latin/digits, no space next to full-width punctuation (enforced by `lint:style`).
+- **Multilingual pages:** core standalone prose pages (such as `/` and `/coffee`, or
+  future `/about` / `/now`) use one route per language—English at `/<page>` and other
+  languages at `/<page>-<lang>` (e.g. `/index-zh`, `/coffee-zh` with `lang: zh`)—linked
+  at the top with the `Available in:` switcher so new languages can be added without
+  stacking copies on one page. Every language homepage (`/`, `/index-<lang>`) omits
+  `> cd ..`, and top-level localized pages (`/<page>-<lang>`) return via `> cd ..` to
+  their matching `/index-<lang>` homepage (enforced in `WrapperPost.vue` and
+  `tests/e2e/smoke.spec.ts`). Keep list/collection pages (`/projects`, `/use`,
+  `/media`, `/sports`, `/photos`) single-page, and blog posts one language per file.
 - **Dates & reading time:** `formatDate` ("Mar 15, 2026") and `5min`.
 - **Math:** build-time KaTeX (`$...$` inline at `1.1em`, `$$` display). Keep math in
   plain markdown, not raw HTML; escape literal `\$` on lines that also contain math.

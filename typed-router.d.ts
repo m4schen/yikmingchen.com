@@ -44,6 +44,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/coffee-zh': RouteRecordInfo<
+      '/coffee-zh',
+      '/coffee-zh',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/genki': RouteRecordInfo<
       '/genki',
       '/genki',
@@ -226,6 +233,12 @@ declare module 'vue-router/auto-routes' {
     'pages/coffee.md': {
       routes:
         | '/coffee'
+      views:
+        | never
+    }
+    'pages/coffee-zh.md': {
+      routes:
+        | '/coffee-zh'
       views:
         | never
     }

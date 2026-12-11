@@ -75,6 +75,22 @@ onMounted(() => {
   }, 1)
 })
 
+const isHome = computed(() => route.path === '/' || /^\/index-[a-z]+(?:-[a-z0-9]+)*$/i.test(route.path))
+
+const parentPath = computed(() => {
+  const parent = route.path.split('/').slice(0, -1).join('/')
+  if (parent)
+    return parent
+  const lang = (frontmatter.lang as string | undefined)
+    || route.path.match(/-([a-z]{2,})$/i)?.[1]
+  if (lang && lang !== 'en') {
+    const langHome = `/index-${lang.toLowerCase()}`
+    if (router.getRoutes().some(r => r.path === langHome))
+      return langHome
+  }
+  return '/'
+})
+
 const ArtComponent = computed(() => {
   if (typeof window !== 'undefined' && frontmatter.art === 'plum')
     return defineAsyncComponent(() => import('./ArtPlum.vue'))
@@ -130,7 +146,7 @@ const ArtComponent = computed(() => {
   >
     <slot />
   </article>
-  <div v-if="route.path !== '/'" class="prose m-auto mt-8 mb-8 slide-enter animate-delay-500 print:hidden">
+  <div v-if="!isHome" class="prose m-auto mt-8 mb-8 slide-enter animate-delay-500 print:hidden">
     <template v-if="frontmatter.duration">
       <span font-mono op50>> </span>
       <span op50>share on </span>
@@ -141,7 +157,7 @@ const ArtComponent = computed(() => {
     <br>
     <span font-mono op50>> </span>
     <RouterLink
-      :to="route.path.split('/').slice(0, -1).join('/') || '/'"
+      :to="parentPath"
       class="font-mono op50 hover:op75"
       v-text="'cd ..'"
     />

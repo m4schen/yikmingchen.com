@@ -9,7 +9,7 @@ Check any page against the real artifact: `pnpm build && pnpm serve:dist`, then 
 
 ## Pages
 
-- `/`: `pages/index.md`. Reached from logo in NavBar. Bio + links. `/index-zh` (`pages/index-zh.md`) is the Chinese copy; keep both in sync by hand.
+- `/`: `pages/index.md`. Reached from logo in NavBar. Bio + links. `/index-zh` (`pages/index-zh.md`) is the Chinese copy; keep both in sync by hand. All language homepages (`/`, `/index-<lang>`) hide `> cd ..`, and top-level `/<page>-<lang>` routes return to `/index-<lang>` via `> cd ..` (`WrapperPost.vue`). e2e: "cd .. stays off language homepages".
 - `/posts`: `pages/posts/index.md`. Reached from NavBar "Blog". `<SubNav>` + `<ListPosts type="blog">`.
 - `/notes`: `pages/notes.md`. Reached from SubNav "Notes". `<ListPosts type="note">`.
 - `/posts/<slug>`: `pages/posts/<slug>.md`. Reached from `/posts`, `/notes`. Wrapped by `WrapperPost.vue` (title, date, duration, art, share links, `cd ..`).
@@ -19,7 +19,7 @@ Check any page against the real artifact: `pnpm build && pnpm serve:dist`, then 
 - `/media`: `data/media.ts` via `MediaConsumption.vue`. Reached from `/`. Tabs are `?type=anime|book|movie|drama|game|song`. Entries with `state` set are hidden.
 - `/sports`: `data/sports.ts` via `SportsConsumption.vue`. Reached from `/`. Tabs are `?type=athlete|team|coach`.
 - `/use`: `pages/use.md`. Reached from `/`, `/photos`. `[[toc]]` renders the floating table of contents.
-- `/coffee`: `pages/coffee.md`. Reached from `/`, `/index-zh`. Monthly office hours schedule, ground rules, and email RSVP instructions (bilingual).
+- `/coffee`: `pages/coffee.md`. Reached from `/`. Weekend office hours, `<CoffeeBookingCard>` linking out to Cal.com (no third-party script or iframe), ground rules, and email fallback. `/coffee-zh` (`pages/coffee-zh.md`, reached from `/index-zh` and `/coffee`) is the Chinese copy; keep both in sync by hand.
 - unknown URL: `pages/[...404].md`. Pre-rendered to `dist/404.html`; GitHub Pages serves it with status 404.
 - `/feed.xml` `/feed.atom` `/feed.json`: `scripts/rss.ts` (runs in `pnpm build`). Reached from the nav bar RSS icon and `<link rel="alternate">` in `index.html`. Posts in `pages/posts/`, minus drafts and templates; every language is included. No author email.
 

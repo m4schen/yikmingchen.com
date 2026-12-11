@@ -1,5 +1,5 @@
 ---
-title: Media Consumption - Yiming Chen
+title: Media Consumption - Mason Chen
 display: Media Consumption
 description: Yiming's Media Consumptioann
 ---

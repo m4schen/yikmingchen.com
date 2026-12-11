@@ -177,3 +177,20 @@ test('plum background renders on index pages, holds still under reduced motion, 
   await visit(page, '/posts/why-am-i-blogging-again')
   await expect(page.locator('[data-art="plum"]')).toHaveCount(0)
 })
+
+test('cd .. stays off language homepages and returns localized top-level pages to their language home', async ({ page }) => {
+  await visit(page, '/')
+  await expect(page.getByRole('link', { name: 'cd ..' })).toHaveCount(0)
+
+  await visit(page, '/index-zh')
+  await expect(page.getByRole('link', { name: 'cd ..' })).toHaveCount(0)
+
+  await visit(page, '/coffee')
+  await expect(page.getByRole('link', { name: 'cd ..' })).toHaveAttribute('href', '/')
+
+  await visit(page, '/coffee-zh')
+  const cdBack = page.getByRole('link', { name: 'cd ..' })
+  await expect(cdBack).toHaveAttribute('href', '/index-zh')
+  await cdBack.click()
+  await expect(page).toHaveURL(/\/index-zh$/)
+})

@@ -1,5 +1,5 @@
 ---
-title: Sports - Yiming Chen
+title: Sports - Mason Chen
 display: Sports
 description: Athletes, teams, and coaches I follow
 ---

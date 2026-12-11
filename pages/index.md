@@ -1,5 +1,6 @@
 ---
-title: Mason (Yiming) Chen
+title: Mason Chen
+display: Mason (Yiming) Chen
 description: Mason (Yiming) Chen's Personal Homepage
 art: plum
 ---
@@ -14,11 +15,11 @@ art: plum
 
 Hey! I'm <ruby>Mason (Yiming) Chen<rp>(</rp><rt lang="zh">陈奕铭</rt><rp>)</rp></ruby>. I just finished grad school in CS at {JHU}, with a stint at {ARCADE Lab}, and I'm hanging around Shenzhen for now.
 
-I like messing around with things—mostly ML. I also write [blog posts](/posts) about coding and random thoughts and piece together some [projects](/projects).
+I like messing around with things—mostly AI. I occasionally write [blog posts](/posts) on tech notes and random thoughts and piece together some [projects](/projects).
 
-Off the clock, I'm usually chasing a football, second-guessing F1 pit strategies on Sundays, or driving somewhere with a camera. You'll find bits of that—and what I'm watching—in [sports](/sports), [photos](/photos), and [media](/media), plus my [setup](/use) if you're into gear.
+Off the clock, I'm usually chasing a football, armchair-managing football tactics and F1 pit walls, or driving somewhere with a camera. You'll find bits of that—and what I'm watching—in [sports](/sports), [photos](/photos), and [media](/media), plus my [setup](/use) if you're into gear.
 
-Open to interesting ML engineering roles—and I keep a monthly window open for [coffee chats](/coffee) (online, or in person if you're around Shenzhen). For the serious, buttoned-up version of me, all the links are down below.
+Always up for interesting AI projects or roles—and I leave a bit of weekend time for [coffee chats](/coffee) (online or in person if you're around), so feel free to drop by. For the serious, buttoned-up version of me, LinkedIn is right down below.
 
 <div flex-auto />
 

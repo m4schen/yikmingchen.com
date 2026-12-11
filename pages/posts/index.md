@@ -1,5 +1,5 @@
 ---
-title: Blog - Yiming Chen
+title: Blog - Mason Chen
 display: ''
 art: plum
 ---

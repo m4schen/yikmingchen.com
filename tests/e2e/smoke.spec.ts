@@ -75,17 +75,11 @@ test('the margin TOC shows only where the page has [[toc]], on wide screens', as
 test('wide tables scroll instead of being cut off on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await visit(page, '/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh')
-  const table = page.locator('.prose table').first()
-  const { scrollable, fits } = await table.evaluate((t) => {
-    // Force wide-cell overflow so this exercises the horizontal-scroll CSS even when CJK copy wraps
-    t.querySelectorAll<HTMLElement>('td, th').forEach((cell) => {
-      cell.style.whiteSpace = 'nowrap'
-    })
-    return {
-      scrollable: t.scrollWidth > t.clientWidth && getComputedStyle(t).overflowX === 'auto',
-      fits: t.getBoundingClientRect().right <= window.innerWidth,
-    }
-  })
+  const table = page.locator('.prose table').nth(1)
+  const { scrollable, fits } = await table.evaluate(t => ({
+    scrollable: t.scrollWidth > t.clientWidth && getComputedStyle(t).overflowX === 'auto',
+    fits: t.getBoundingClientRect().right <= window.innerWidth,
+  }))
   expect(fits).toBe(true)
   expect(scrollable).toBe(true)
 })

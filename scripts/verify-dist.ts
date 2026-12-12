@@ -68,9 +68,9 @@ if (scoped) {
 const BUDGET = {
   entryJsGzip: 70_000, // app-*.js, loaded on every page (60 kB today)
   libraryChunkJs: 50_000, // any lazy chunk that isn't a page (<10 kB today; pixi.js alone was 200 kB)
-  pageChunkJs: 400_000, // a page's own chunk, which grows with its content (posts/leetcode-template: 122 kB)
+  pageChunkJs: 400_000, // a page's own chunk, which grows with its content (posts/leetcode-array-search-sort: ~178 kB)
   css: 92_000, // app-*.css, loaded on every page (79 kB today)
-  html: 160_000, // largest page (posts/leetcode-template: 109 kB)
+  html: 160_000, // largest page (posts/leetcode-array-search-sort: ~155 kB)
   image: 500_000, // any image; `pnpm organize-photos` produces ~150 kB photos
 }
 

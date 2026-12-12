@@ -94,6 +94,8 @@ SC / Source Han Serif SC / Microsoft YaHei).
   emoji in titles or UI.
 - **English titles:** Title Case for page/post titles; sentence case for headings inside
   a post.
+- **Reference sections:** always use `## References` at the end of a post or note, in
+  both English and Chinese posts (never `## Reference` or localized variants).
 - **Chinese:** full-width punctuation (`，。：；！？「」（）`), space between Chinese
   and Latin/digits, no space next to full-width punctuation (enforced by `lint:style`).
 - **Multilingual pages:** core standalone prose pages (such as `/` and `/coffee`, or

@@ -107,6 +107,20 @@ declare module 'vue-router/auto-routes' {
       { TEMPLATE: ParamValue<false> },
       | never
     >,
+    '/posts/acm-mode-guide': RouteRecordInfo<
+      '/posts/acm-mode-guide',
+      '/posts/acm-mode-guide',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/posts/acm-mode-guide-zh': RouteRecordInfo<
+      '/posts/acm-mode-guide-zh',
+      '/posts/acm-mode-guide-zh',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/posts/before-i-had-time-to-miss-writing-code-zh': RouteRecordInfo<
       '/posts/before-i-had-time-to-miss-writing-code-zh',
       '/posts/before-i-had-time-to-miss-writing-code-zh',
@@ -121,6 +135,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/posts/concurrency-cpp-python-notes': RouteRecordInfo<
+      '/posts/concurrency-cpp-python-notes',
+      '/posts/concurrency-cpp-python-notes',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/posts/concurrency-cpp-python-notes-zh': RouteRecordInfo<
+      '/posts/concurrency-cpp-python-notes-zh',
+      '/posts/concurrency-cpp-python-notes-zh',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/posts/cong-asoul-kan-qu-zhong-xing-hua-de-tao-lun-fen-wei-zh': RouteRecordInfo<
       '/posts/cong-asoul-kan-qu-zhong-xing-hua-de-tao-lun-fen-wei-zh',
       '/posts/cong-asoul-kan-qu-zhong-xing-hua-de-tao-lun-fen-wei-zh',
@@ -128,30 +156,72 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/posts/cpp-acm-mod': RouteRecordInfo<
-      '/posts/cpp-acm-mod',
-      '/posts/cpp-acm-mod',
+    '/posts/cpp-stl-python-notes': RouteRecordInfo<
+      '/posts/cpp-stl-python-notes',
+      '/posts/cpp-stl-python-notes',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/posts/cpp-stl-notes': RouteRecordInfo<
-      '/posts/cpp-stl-notes',
-      '/posts/cpp-stl-notes',
+    '/posts/cpp-stl-python-notes-zh': RouteRecordInfo<
+      '/posts/cpp-stl-python-notes-zh',
+      '/posts/cpp-stl-python-notes-zh',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/posts/jia-ju-he-zhu-fang-de-ge-ren-pian-hao-zh': RouteRecordInfo<
-      '/posts/jia-ju-he-zhu-fang-de-ge-ren-pian-hao-zh',
-      '/posts/jia-ju-he-zhu-fang-de-ge-ren-pian-hao-zh',
+    '/posts/cuda-kernel-notes': RouteRecordInfo<
+      '/posts/cuda-kernel-notes',
+      '/posts/cuda-kernel-notes',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/posts/leetcode-template': RouteRecordInfo<
-      '/posts/leetcode-template',
-      '/posts/leetcode-template',
+    '/posts/cuda-kernel-notes-zh': RouteRecordInfo<
+      '/posts/cuda-kernel-notes-zh',
+      '/posts/cuda-kernel-notes-zh',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/posts/leetcode-array-search-sort': RouteRecordInfo<
+      '/posts/leetcode-array-search-sort',
+      '/posts/leetcode-array-search-sort',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/posts/leetcode-array-search-sort-zh': RouteRecordInfo<
+      '/posts/leetcode-array-search-sort-zh',
+      '/posts/leetcode-array-search-sort-zh',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/posts/leetcode-graph-string': RouteRecordInfo<
+      '/posts/leetcode-graph-string',
+      '/posts/leetcode-graph-string',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/posts/leetcode-graph-string-zh': RouteRecordInfo<
+      '/posts/leetcode-graph-string-zh',
+      '/posts/leetcode-graph-string-zh',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/posts/leetcode-tree-dp': RouteRecordInfo<
+      '/posts/leetcode-tree-dp',
+      '/posts/leetcode-tree-dp',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/posts/leetcode-tree-dp-zh': RouteRecordInfo<
+      '/posts/leetcode-tree-dp-zh',
+      '/posts/leetcode-tree-dp-zh',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -290,6 +360,18 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
+    'pages/posts/acm-mode-guide.md': {
+      routes:
+        | '/posts/acm-mode-guide'
+      views:
+        | never
+    }
+    'pages/posts/acm-mode-guide-zh.md': {
+      routes:
+        | '/posts/acm-mode-guide-zh'
+      views:
+        | never
+    }
     'pages/posts/before-i-had-time-to-miss-writing-code-zh.md': {
       routes:
         | '/posts/before-i-had-time-to-miss-writing-code-zh'
@@ -302,33 +384,81 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
+    'pages/posts/concurrency-cpp-python-notes.md': {
+      routes:
+        | '/posts/concurrency-cpp-python-notes'
+      views:
+        | never
+    }
+    'pages/posts/concurrency-cpp-python-notes-zh.md': {
+      routes:
+        | '/posts/concurrency-cpp-python-notes-zh'
+      views:
+        | never
+    }
     'pages/posts/cong-asoul-kan-qu-zhong-xing-hua-de-tao-lun-fen-wei-zh.md': {
       routes:
         | '/posts/cong-asoul-kan-qu-zhong-xing-hua-de-tao-lun-fen-wei-zh'
       views:
         | never
     }
-    'pages/posts/cpp-acm-mod.md': {
+    'pages/posts/cpp-stl-python-notes.md': {
       routes:
-        | '/posts/cpp-acm-mod'
+        | '/posts/cpp-stl-python-notes'
       views:
         | never
     }
-    'pages/posts/cpp-stl-notes.md': {
+    'pages/posts/cpp-stl-python-notes-zh.md': {
       routes:
-        | '/posts/cpp-stl-notes'
+        | '/posts/cpp-stl-python-notes-zh'
       views:
         | never
     }
-    'pages/posts/jia-ju-he-zhu-fang-de-ge-ren-pian-hao-zh.md': {
+    'pages/posts/cuda-kernel-notes.md': {
       routes:
-        | '/posts/jia-ju-he-zhu-fang-de-ge-ren-pian-hao-zh'
+        | '/posts/cuda-kernel-notes'
       views:
         | never
     }
-    'pages/posts/leetcode-template.md': {
+    'pages/posts/cuda-kernel-notes-zh.md': {
       routes:
-        | '/posts/leetcode-template'
+        | '/posts/cuda-kernel-notes-zh'
+      views:
+        | never
+    }
+    'pages/posts/leetcode-array-search-sort.md': {
+      routes:
+        | '/posts/leetcode-array-search-sort'
+      views:
+        | never
+    }
+    'pages/posts/leetcode-array-search-sort-zh.md': {
+      routes:
+        | '/posts/leetcode-array-search-sort-zh'
+      views:
+        | never
+    }
+    'pages/posts/leetcode-graph-string.md': {
+      routes:
+        | '/posts/leetcode-graph-string'
+      views:
+        | never
+    }
+    'pages/posts/leetcode-graph-string-zh.md': {
+      routes:
+        | '/posts/leetcode-graph-string-zh'
+      views:
+        | never
+    }
+    'pages/posts/leetcode-tree-dp.md': {
+      routes:
+        | '/posts/leetcode-tree-dp'
+      views:
+        | never
+    }
+    'pages/posts/leetcode-tree-dp-zh.md': {
+      routes:
+        | '/posts/leetcode-tree-dp-zh'
       views:
         | never
     }

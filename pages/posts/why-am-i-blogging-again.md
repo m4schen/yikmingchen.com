@@ -1,7 +1,6 @@
 ---
 title: Why Am I Blogging Again?
 date: 2026-11-03T00:00:00Z
-tech: true
 type: blog
 lang: en
 duration: 3min

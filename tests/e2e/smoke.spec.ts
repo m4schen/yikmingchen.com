@@ -213,6 +213,7 @@ test('mobile and foldable viewports have zero horizontal page overflow and clean
     const logoRight = await page.locator('header > a').first().evaluate(el => el.getBoundingClientRect().right)
     const navLeft = await page.locator('header nav .right').evaluate(el => el.getBoundingClientRect().left)
     expect(navLeft, `nav gap at ${vp.width}px`).toBeGreaterThan(logoRight + 16)
+    await expect(page.locator('header nav a[href="/feed.xml"]')).toBeVisible()
   }
 })
 

@@ -194,3 +194,38 @@ test('cd .. stays off language homepages and returns localized top-level pages t
   await cdBack.click()
   await expect(page).toHaveURL(/\/index-zh$/)
 })
+
+test('mobile and foldable viewports have zero horizontal page overflow and clean nav spacing', async ({ page }) => {
+  const viewports = [
+    { width: 320, height: 840 }, // narrow foldable cover screen
+    { width: 360, height: 800 }, // common Android phone
+    { width: 712, height: 780 }, // unfolded dual-fold
+    { width: 1024, height: 680 }, // unfolded tri-fold / tablet landscape
+  ]
+  for (const vp of viewports) {
+    await page.setViewportSize(vp)
+    for (const route of ['/', '/notes', '/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh']) {
+      await visit(page, route)
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
+      expect(overflow, `${route} at ${vp.width}x${vp.height}`).toBe(false)
+    }
+    const logoRight = await page.locator('header > a').first().evaluate(el => el.getBoundingClientRect().right)
+    const navLeft = await page.locator('header nav .right').evaluate(el => el.getBoundingClientRect().left)
+    expect(navLeft, `nav gap at ${vp.width}px`).toBeGreaterThan(logoRight + 16)
+  }
+})
+
+test('cross-platform icons, web manifest, CJK bold, and back-to-top button work', async ({ page, request }) => {
+  for (const asset of ['/favicon.svg', '/favicon.ico', '/favicon.png', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png', '/site.webmanifest']) {
+    const res = await request.get(asset)
+    expect(res.status(), asset).toBe(200)
+  }
+
+  // CJK punctuation directly followed by CJK text inside **...** must render as <strong>
+  await visit(page, '/posts/cong-asoul-kan-qu-zhong-xing-hua-de-tao-lun-fen-wei-zh')
+  await expect(page.locator('.prose strong', { hasText: '强身份认同会使社区趋于中心化' })).toBeVisible()
+
+  await page.evaluate(() => window.scrollTo(0, 800))
+  const backToTop = page.getByRole('button', { name: 'Scroll to top' })
+  await expect(backToTop).toHaveClass(/back-to-top-visible/)
+})

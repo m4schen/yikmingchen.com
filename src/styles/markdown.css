@@ -40,13 +40,21 @@ html:not(.dark) .shiki span {
   margin: 2.6em 0;
 }
 
-.prose {
-  --fg-light: #7c7a76;
-  --fg: #444240;
-  --fg-deep: #1e1d1c;
-  --fg-deeper: #090908;
+:root {
   --link-accent: #2f5d50;
   --link-underline: rgba(47, 93, 80, 0.52);
+}
+
+html.dark {
+  --link-accent: #7eb3a0;
+  --link-underline: rgba(126, 179, 160, 0.54);
+}
+
+.prose {
+  --fg-light: #7c7a76;
+  --fg: #52504d;
+  --fg-deep: #1e1d1c;
+  --fg-deeper: #090908;
 
   color: var(--fg);
 }
@@ -80,11 +88,9 @@ html:not(.dark) .shiki span {
 
 html.dark .prose {
   --fg-light: #888;
-  --fg: #c8c8c8;
+  --fg: #b8b8b8;
   --fg-deep: #ddd;
   --fg-deeper: #fff;
-  --link-accent: #7eb3a0;
-  --link-underline: rgba(126, 179, 160, 0.54);
 }
 
 a.item {

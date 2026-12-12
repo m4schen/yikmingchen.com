@@ -1,12 +1,28 @@
 <script setup lang="ts">
 function toTop() {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   window.scrollTo({
     top: 0,
-    behavior: 'smooth',
+    behavior: prefersReduced ? 'auto' : 'smooth',
   })
 }
 
 const { y: scroll } = useWindowScroll()
+const { height: winHeight } = useWindowSize()
+
+const RING_R = 19
+const RING_CIRC = 2 * Math.PI * RING_R
+
+const scrollProgress = computed(() => {
+  if (typeof document === 'undefined')
+    return 0
+  const maxScroll = document.documentElement.scrollHeight - winHeight.value
+  if (maxScroll <= 0)
+    return 0
+  return Math.min(1, Math.max(0, scroll.value / maxScroll))
+})
+
+const ringDashOffset = computed(() => RING_CIRC * (1 - scrollProgress.value))
 </script>
 
 <template>
@@ -19,13 +35,25 @@ const { y: scroll } = useWindowScroll()
       <Logo />
     </RouterLink>
     <button
+      type="button"
       title="Scroll to top"
-      fixed right-3 bottom-3 w-10 h-10 hover:op100 rounded-full
-      hover-bg-hex-8883 transition duration-300 z-100 print:hidden
-      :class="scroll > 300 ? 'op30' : 'op0! pointer-events-none'"
+      aria-label="Scroll to top"
+      class="back-to-top"
+      :class="scroll > 300 ? 'back-to-top-visible' : 'op0! pointer-events-none translate-y-2'"
       @click="toTop()"
     >
-      <div i-ri-arrow-up-line />
+      <svg class="back-to-top-ring" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+        <circle class="ring-track" cx="22" cy="22" :r="RING_R" />
+        <circle
+          class="ring-progress"
+          cx="22"
+          cy="22"
+          :r="RING_R"
+          :stroke-dasharray="RING_CIRC"
+          :stroke-dashoffset="ringDashOffset"
+        />
+      </svg>
+      <div i-ri-arrow-up-line class="relative text-lg" />
     </button>
     <nav class="nav">
       <div class="spacer" />
@@ -83,7 +111,8 @@ const { y: scroll } = useWindowScroll()
   margin-bottom: 0;
 }
 
-.nav a {
+.nav a,
+.nav button {
   cursor: pointer;
   text-decoration: none;
   color: inherit;
@@ -92,7 +121,8 @@ const { y: scroll } = useWindowScroll()
   outline: none;
 }
 
-.nav a:hover {
+.nav a:hover,
+.nav button:hover {
   opacity: 1;
   text-decoration-color: inherit;
 }
@@ -105,5 +135,63 @@ const { y: scroll } = useWindowScroll()
 
 .nav .right > * {
   margin: auto;
+}
+
+.back-to-top {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--c-bg) 68%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: inherit;
+  z-index: 100;
+  cursor: pointer;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    background-color 0.2s ease;
+}
+
+.back-to-top-visible {
+  opacity: 0.72;
+}
+
+.back-to-top-visible:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--c-bg) 88%, transparent);
+  transform: translateY(-1px);
+}
+
+.back-to-top-ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.back-to-top-ring .ring-track {
+  fill: none;
+  stroke: rgba(125, 125, 125, 0.22);
+  stroke-width: 2;
+}
+
+.back-to-top-ring .ring-progress {
+  fill: none;
+  stroke: var(--link-accent, currentColor);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+@media print {
+  .back-to-top {
+    display: none;
+  }
 }
 </style>

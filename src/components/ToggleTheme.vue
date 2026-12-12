@@ -3,7 +3,13 @@ import { toggleDark } from '~/logics'
 </script>
 
 <template>
-  <a class="select-none" title="Toggle Color Scheme" @click="toggleDark">
+  <button
+    type="button"
+    class="select-none cursor-pointer bg-transparent border-0 p-0 text-inherit flex items-center"
+    title="Toggle Color Scheme"
+    aria-label="Toggle Color Scheme"
+    @click="toggleDark"
+  >
     <div i-ri-sun-line dark:i-ri-moon-line />
-  </a>
+  </button>
 </template>

@@ -317,6 +317,11 @@ for (const file of htmlFiles) {
   const raw = text.match(/\$[^$\n]{0,80}\\[a-z]+[^$\n]{0,80}\$/i)?.[0]
   if (raw)
     error(`${path}: unrendered LaTeX "${raw}" -- math inside raw HTML isn't rendered; move it into plain markdown`)
+  const rawBold = text.match(/\*\*[^*\n]{1,120}\*\*/)?.[0]
+  if (rawBold)
+    error(`${path}: unrendered bold "${rawBold.slice(0, 48)}" -- check CJK punctuation flanking around **`)
+  if (/<mark\b/i.test(html.replace(/<(pre|code|script)[\s\S]*?<\/\1>/g, '')))
+    error(`${path}: <mark> highlight in prose is disallowed -- use bold, blockquotes, or GitHub alerts`)
 }
 
 // 6. Privacy: nothing personal that the author didn't put on a page on purpose

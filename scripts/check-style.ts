@@ -32,6 +32,8 @@ const HUE_UTILITY = new RegExp(`(?<![\\w-])(?:text|bg|border|ring|fill|stroke|fr
 const HUE_ATTR = new RegExp(`(?<![\\w-])(?:text|bg|border|ring|fill|stroke|decoration|outline|shadow)="[^"]*\\b(?:${HUE})\\b[^"]*"`, 'g')
 const HEX = /(?:(?<=[\s"'(:[,])#|hex-)([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])/gi
 const HEAVY = /(?<![\w-])font-(?:bold|extrabold|black|[789]00)(?![\w-])|font-weight:\s*(?:bold|[789]00)/g
+const MARK_TAG = /<mark\b/gi
+const MARK_SYNTAX = /(?<!=)==(?!=|\s)[^=\n]+(?<!\s)==(?!=)/g
 // font-<family> utilities; skips CSS properties (font-size...) and weights (checked above)
 const FONT_UTILITY = /(?<![\w-])font-(?!sans|serif|mono|condensed|normal|light|medium|semibold|thin|bold|extrabold|black|italic|size|weight|family|style|feature|display|variant|stretch|synthesis|kerning|optical|\d|\[)([a-z]+)(?![\w:-])/g
 const TRAILING_SLASH_LINK = /\]\((\/[\w/-]+\/)(?:[?#][^)\s]*)?\)/g
@@ -102,6 +104,13 @@ for (const file of files) {
 
   for (const m of text.matchAll(HEAVY))
     report(file, text, m.index!, `"${m[0]}" -- only weights 400/500/600 ship; use font-semibold (600)`)
+
+  if (file.endsWith('.md')) {
+    for (const m of text.matchAll(MARK_TAG))
+      report(file, text, m.index!, `"${m[0]}" -- prose highlights are disallowed; use bold, blockquotes, or GitHub alerts`)
+    for (const m of text.matchAll(MARK_SYNTAX))
+      report(file, text, m.index!, `"${m[0]}" -- prose highlights are disallowed; use bold, blockquotes, or GitHub alerts`)
+  }
 
   for (const m of text.matchAll(FONT_UTILITY))
     report(file, text, m.index!, `font "${m[0]}" -- only font-sans, font-serif, font-mono and (for magic links) font-condensed`)

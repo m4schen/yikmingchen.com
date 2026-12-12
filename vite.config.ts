@@ -140,6 +140,30 @@ export default defineConfig({
         // $inline$ and $$display$$ LaTeX, rendered at build time (no JavaScript on the page).
         // Bad LaTeX renders as .katex-error, which `pnpm verify` rejects.
         md.use((MarkdownItKatex as any).default ?? MarkdownItKatex, { throwOnError: false })
+
+        // CommonMark rejects `*`/`**` when full-width CJK punctuation directly touches CJK text
+        // without a space (e.g. `**SIMT（单指令多线程）**同时调度` or `这是**「重点」**内容`).
+        md.use((instance: any) => {
+          const proto = instance.inline.State.prototype
+          if (proto._cjkFriendlyEmphasis)
+            return
+          proto._cjkFriendlyEmphasis = true
+          const origScanDelims = proto.scanDelims
+          const cjkPunct = /[\u3000-\u303F\uFF00-\uFFEF“”‘’]/
+          const wordChar = /[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AFa-z0-9]/i
+          proto.scanDelims = function (start: number, canSplitWord: boolean) {
+            const res = origScanDelims.call(this, start, canSplitWord)
+            if (this.src.charCodeAt(start) !== 0x2A) // only '*', never '_'
+              return res
+            const prev = start > 0 ? this.src[start - 1] : ''
+            const next = start + res.length < this.posMax ? this.src[start + res.length] : ''
+            if (!res.can_open && wordChar.test(prev) && cjkPunct.test(next))
+              res.can_open = true
+            if (!res.can_close && cjkPunct.test(prev) && wordChar.test(next))
+              res.can_close = true
+            return res
+          }
+        })
       },
       transforms: {
         after(html, id) {

@@ -18,7 +18,7 @@
   margin-bottom: 1.2em;
 }
 .prose strong {
-  color: var(--fg-deep);
+  color: var(--fg-deeper);
   font-weight: 600;
 }
 .prose ol[type='A'] {
@@ -329,7 +329,7 @@
   margin-bottom: 0;
 }
 .prose b {
-  color: var(--fg-deep);
+  color: var(--fg-deeper);
 }
 .prose em {
   color: inherit;

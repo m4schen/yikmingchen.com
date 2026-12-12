@@ -140,9 +140,20 @@ for (const file of files) {
     if (file.startsWith('pages/posts/') && !file.endsWith('/index.md') && !isTemplate) {
       if (/[[\]]/.test(file))
         report(file, raw, 0, 'brackets in post filename create a dynamic route -- use plain kebab-case')
-      const date = fm.match(/^date:\s*['"]?([^'"\n]*)/m)?.[1]
-      if (date && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(date))
-        report(file, raw, raw.indexOf('date:'), `date "${date}" -- write it zero-padded, like 2024-06-27T00:00:00Z`)
+      const date = fm.match(/^date:\s*['"]?([^'"\n#]+)/m)?.[1]?.trim()
+      if (date) {
+        const m = date.match(/^(\d{4})-(\d{2})-(\d{2})(?:T\d{2}:\d{2}:\d{2}Z)?$/)
+        const parsed = m ? new Date(`${m[1]}-${m[2]}-${m[3]}T00:00:00Z`) : null
+        const validCalendar = Boolean(
+          m
+          && parsed
+          && parsed.getUTCFullYear() === Number(m[1])
+          && parsed.getUTCMonth() + 1 === Number(m[2])
+          && parsed.getUTCDate() === Number(m[3]),
+        )
+        if (!validCalendar)
+          report(file, raw, raw.indexOf('date:'), `date "${date}" -- write a valid zero-padded date like 2026-12-13`)
+      }
       const lang = fm.match(/^lang:\s*['"]?([^'"\n#]+)/m)?.[1]?.trim()
       if (lang && !['en', 'zh'].includes(lang))
         report(file, raw, raw.indexOf('lang:'), `lang "${lang}" -- expected "en" or "zh"`)

@@ -28,6 +28,17 @@ import { slugify } from './scripts/slugify'
 
 const promises: Promise<any>[] = []
 const isProduction = process.env.NODE_ENV === 'production'
+
+function normalizeDate(value: unknown) {
+  if (value instanceof Date && !Number.isNaN(value.getTime()))
+    return value.toISOString().slice(0, 10)
+  if (typeof value === 'string') {
+    const m = value.trim().match(/^(\d{4}-\d{2}-\d{2})(?:T00:00:00(?:\.000)?Z)?$/)
+    if (m)
+      return m[1]
+  }
+  return value
+}
 // Markdown pages whose rendered HTML contains math; only they load KaTeX's stylesheet
 const mathPages = new Set<string>()
 
@@ -66,6 +77,8 @@ export default defineConfig({
             route.delete()
             return
           }
+          if (data.date)
+            data.date = normalizeDate(data.date)
           route.addToMeta({
             frontmatter: data,
           })
@@ -176,6 +189,9 @@ export default defineConfig({
         extraScripts: (_frontmatter, id) => mathPages.has(id) ? [`import 'katex/dist/katex.min.css'`] : [],
       },
       frontmatterPreprocess(frontmatter, options, id, defaults) {
+        if (frontmatter.date) {
+          frontmatter.date = normalizeDate(frontmatter.date)
+        }
         (() => {
           if (!id.endsWith('.md'))
             return

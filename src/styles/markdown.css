@@ -66,7 +66,8 @@ html.dark {
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-decoration-color: var(--link-underline);
-  text-underline-offset: 4px;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: auto;
   transition:
     color 0.2s ease,
     text-decoration-color 0.2s ease;
@@ -204,14 +205,36 @@ h6:focus .header-anchor {
   margin-top: 0.5em;
 }
 
+.table-of-contents a,
 .prose .table-of-contents a {
+  position: relative;
+  display: inline-block;
   color: var(--fg-light);
   text-decoration: none;
-  transition: color 0.2s;
+  transition: color 0.2s ease;
 }
 
+.table-of-contents a:hover,
 .prose .table-of-contents a:hover {
   color: var(--fg-deep);
+}
+
+.table-of-contents a.toc-active,
+.prose .table-of-contents a.toc-active {
+  color: var(--link-accent);
+  font-weight: 500;
+}
+
+.table-of-contents a.toc-active::before,
+.prose .table-of-contents a.toc-active::before {
+  content: '';
+  position: absolute;
+  left: -0.65rem;
+  top: 0.28em;
+  bottom: 0.28em;
+  width: 2px;
+  border-radius: 1px;
+  background-color: var(--link-accent);
 }
 
 .code-wrap .line {

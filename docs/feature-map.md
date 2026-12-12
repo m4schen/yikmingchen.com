@@ -27,15 +27,15 @@ Every page is reachable from `/`; `pnpm verify` warns about any page that isn't.
 
 ## Site-wide behavior
 
-- **Nav bar** (`src/components/NavBar.vue`): Logo, Blog, Projects, Photos, GitHub, RSS, theme toggle. Scroll-to-top button appears after 300px.
+- **Nav bar** (`src/components/NavBar.vue`): Logo, Blog, Projects, Photos, GitHub, RSS, theme toggle. Floating progress-ring scroll-to-top button appears after 300px whenever no margin TOC is visible (non-TOC pages, or below 1280px).
 - **Dark mode** (`ToggleTheme.vue` -> `toggleDark()` in `src/logics/index.ts`): View Transition circle reveal. Stored in localStorage `vueuse-color-scheme`. The inline script in `index.html` applies it before first paint. e2e: "theme toggle".
 - **"English only"** (`SubNav.vue`, `englishOnly` in `src/logics/index.ts`): localStorage `yikmingchen-english-only`. Hides posts whose `lang` isn't `en`; untagged posts count as English. The feed is not affected: `/feed.xml` always carries every language.
 - **"Technical only"** (`SubNav.vue`, `technicalOnly` in `src/logics/index.ts`): localStorage `yikmingchen-technical-only`. Shows only posts with frontmatter `tech: true` (technical notes and technical thoughts). Combines with "English only". e2e: "technical only filter".
 - **Background art** (frontmatter `art: plum` -> `WrapperPost.vue`): `ArtPlum.vue` (2D canvas, four margin-confined sprigs outside the 65ch column on screens `>= 1024px`, stops once grown for 0% idle CPU, one still frame under reduced motion). Restricted to `/`, `/index-zh`, `/posts`, `/notes` by `pnpm lint:style`. e2e: "plum background".
-- **Margin TOC** (`.table-of-contents` in `src/styles/markdown.css`): rendered by `[[toc]]` in markdown (and by `ListProjects.vue` with 2+ categories). Visible at 1280px+, hidden below; pages without one have no sidebar. e2e: "margin TOC".
+- **Margin TOC** (`.table-of-contents` in `src/styles/markdown.css`, scrollspy in `WrapperPost.vue`): rendered by `[[toc]]` in markdown (and by `ListProjects.vue` with 2+ categories). Visible at 1280px+, hidden below; highlights the active section in `--link-accent` with a left bar on scroll. Pages without one have no sidebar. e2e: "margin TOC".
 - **Image preview** (`src/App.vue`): Clicking any `<img>` inside `.prose` or `.photos` opens it full-screen; arrow keys move through `data-photo-index`, Esc closes. Add class `no-preview` to opt out. e2e: "photos open in a preview".
 - **Footer** (`Footer.vue`): Licence line. Hidden by frontmatter `class: no-copyright`.
-- **Post share links** (`WrapperPost.vue`): footer of every post that has `duration`. "share on bluesky / twitter" opens that network's compose intent pre-filled with the post URL (`https://bsky.app/intent/compose`, `https://x.com/intent/post`). No third-party script.
+- **Post citation & share links** (`WrapperPost.vue`): posts with `cite` frontmatter render a collapsible `> cite this post` (`Cited as` + `BibTeX`) block with copy buttons; posts with `duration` show static Bluesky / X (Twitter) / Hacker News / LinkedIn share links. No third-party script.
 - **Page transitions** (`.slide-enter*` in `src/styles/main.css`): Staggered fade-in. Disabled under `prefers-reduced-motion`.
 - **Progress bar** (`nprogress` in `src/main.ts`): Shown on route change.
 

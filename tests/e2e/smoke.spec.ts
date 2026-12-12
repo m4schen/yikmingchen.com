@@ -221,10 +221,18 @@ test('cross-platform icons, web manifest, CJK bold, and back-to-top button work'
     expect(res.status(), asset).toBe(200)
   }
 
+  await page.setViewportSize({ width: 1440, height: 900 })
   await visit(page, '/posts/cuda-kernel-notes-zh')
   await expect(page.locator('.prose strong', { hasText: 'SIMT（单指令多线程）' })).toBeVisible()
 
-  await page.evaluate(() => window.scrollTo(0, 800))
+  // With margin TOC visible on wide screens, scrollspy highlights the active section and back-to-top stays hidden
+  await page.evaluate(() => window.scrollTo(0, 1400))
+  await expect(page.locator('.table-of-contents a.toc-active')).toHaveCount(1)
   const backToTop = page.getByRole('button', { name: 'Scroll to top' })
+  await expect(backToTop).not.toHaveClass(/back-to-top-visible/)
+
+  // Below 1280px where TOC hides, back-to-top appears on scroll
+  await page.setViewportSize({ width: 1024, height: 800 })
+  await page.evaluate(() => window.scrollTo(0, 800))
   await expect(backToTop).toHaveClass(/back-to-top-visible/)
 })

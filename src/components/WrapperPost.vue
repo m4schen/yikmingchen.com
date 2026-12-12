@@ -1,5 +1,5 @@
 <script setup lang='ts'>
-import { formatDate } from '~/logics'
+import { formatDate, hasMarginToc } from '~/logics'
 
 const { frontmatter } = defineProps({
   frontmatter: {
@@ -13,11 +13,136 @@ const route = useRoute()
 const content = ref<HTMLDivElement>()
 
 const _base = 'https://yikmingchen.com'
-const shareText = computed(() => `Reading ${_base}${route.path}\n\nI think...`)
+const postUrl = computed(() => `${_base}${route.path}`)
+const postTitle = computed(() => String(frontmatter.display ?? frontmatter.title ?? ''))
+const shareText = computed(() => `Reading ${postUrl.value}\n\nI think...`)
 const blueskyUrl = computed(() => `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText.value)}`)
 const tweetUrl = computed(() => `https://x.com/intent/post?text=${encodeURIComponent(shareText.value)}`)
+const hnUrl = computed(() => `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(postUrl.value)}&t=${encodeURIComponent(postTitle.value)}`)
+const linkedinUrl = computed(() => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(postUrl.value)}`)
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const citationMeta = computed(() => {
+  if (!frontmatter.cite || !frontmatter.date)
+    return null
+  const iso = frontmatter.date instanceof Date
+    ? frontmatter.date.toISOString().slice(0, 10)
+    : String(frontmatter.date).slice(0, 10)
+  const [year = '2026', monthStr = '01'] = iso.split('-')
+  const month = MONTHS[Math.max(0, Number(monthStr) - 1)] || 'Jan'
+  const rawKey = typeof frontmatter.cite === 'string'
+    ? frontmatter.cite
+    : (route.path.split('/').pop() || 'post').replace(/-zh$/, '').split('-')[0]
+  const slugKey = rawKey.toLowerCase().replace(/[^a-z0-9]/g, '') || 'post'
+  return { year, month, slugKey }
+})
+
+const plainCitation = computed(() => {
+  if (!citationMeta.value)
+    return ''
+  const { year, month } = citationMeta.value
+  return `Chen, Yiming. "${postTitle.value}". yikmingchen.com (${month} ${year}). ${postUrl.value}`
+})
+
+const bibtex = computed(() => {
+  if (!citationMeta.value)
+    return ''
+  const { year, month, slugKey } = citationMeta.value
+  return [
+    `@article{chen${year}${slugKey},`,
+    `  title   = {${postTitle.value}},`,
+    `  author  = {Chen, Yiming},`,
+    `  journal = {yikmingchen.com},`,
+    `  year    = {${year}},`,
+    `  month   = {${month}},`,
+    `  url     = {${postUrl.value}}`,
+    `}`,
+  ].join('\n')
+})
+
+const copiedKey = ref<'plain' | 'bibtex' | null>(null)
+async function copyCitation(kind: 'plain' | 'bibtex') {
+  const text = kind === 'plain' ? plainCitation.value : bibtex.value
+  if (!text || typeof navigator === 'undefined' || !navigator.clipboard)
+    return
+  await navigator.clipboard.writeText(text)
+  copiedKey.value = kind
+  setTimeout(() => {
+    if (copiedKey.value === kind)
+      copiedKey.value = null
+  }, 1800)
+}
+
+let tocRafId = 0
+let tocPairs: Array<{ link: HTMLAnchorElement, heading: HTMLElement }> = []
+let tocList: HTMLElement | null = null
+
+function updateActiveToc() {
+  tocRafId = 0
+  if (!tocPairs.length)
+    return
+
+  let active = tocPairs[0]
+  const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4
+  if (atBottom) {
+    active = tocPairs[tocPairs.length - 1]
+  }
+  else {
+    const offset = 120
+    for (const pair of tocPairs) {
+      if (pair.heading.getBoundingClientRect().top <= offset)
+        active = pair
+      else
+        break
+    }
+  }
+
+  for (const { link } of tocPairs)
+    link.classList.toggle('toc-active', link === active.link)
+
+  // Keep the active item in view inside long scrollable TOCs without moving page scroll
+  if (tocList && tocList.scrollHeight > tocList.clientHeight) {
+    const listRect = tocList.getBoundingClientRect()
+    const linkRect = active.link.getBoundingClientRect()
+    if (linkRect.top < listRect.top + 16)
+      tocList.scrollTop -= listRect.top + 16 - linkRect.top
+    else if (linkRect.bottom > listRect.bottom - 16)
+      tocList.scrollTop += linkRect.bottom - (listRect.bottom - 16)
+  }
+}
+
+function scheduleActiveToc() {
+  if (!tocRafId)
+    tocRafId = window.requestAnimationFrame(updateActiveToc)
+}
+
+onBeforeUnmount(() => {
+  if (tocRafId) {
+    window.cancelAnimationFrame(tocRafId)
+    tocRafId = 0
+  }
+})
+
+onUnmounted(() => {
+  if (typeof document !== 'undefined')
+    hasMarginToc.value = Boolean(document.querySelector('.table-of-contents'))
+})
 
 onMounted(() => {
+  const root = content.value
+  const tocEl = root?.querySelector<HTMLElement>('.table-of-contents') ?? null
+  hasMarginToc.value = Boolean(tocEl)
+  tocList = tocEl?.querySelector<HTMLElement>(':scope > ul') ?? null
+  tocPairs = tocEl
+    ? Array.from(tocEl.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')).flatMap((link) => {
+        const hash = link.getAttribute('href')
+        if (!hash || hash.length < 2)
+          return []
+        const heading = document.getElementById(decodeURIComponent(hash.slice(1)))
+        return heading ? [{ link, heading }] : []
+      })
+    : []
+
   const navigate = () => {
     if (location.hash) {
       const el = document.querySelector(decodeURIComponent(location.hash))
@@ -28,6 +153,7 @@ onMounted(() => {
           top: y,
           behavior: 'smooth',
         })
+        scheduleActiveToc()
         return true
       }
     }
@@ -67,7 +193,11 @@ onMounted(() => {
   }
 
   useEventListener(window, 'hashchange', navigate)
+  useEventListener(window, 'scroll', scheduleActiveToc, { passive: true })
+  useEventListener(window, 'resize', scheduleActiveToc, { passive: true })
   useEventListener(content.value!, 'click', handleAnchors, { passive: false })
+
+  updateActiveToc()
 
   setTimeout(() => {
     if (!navigate())
@@ -147,12 +277,44 @@ const ArtComponent = computed(() => {
     <slot />
   </article>
   <div v-if="!isHome" class="prose m-auto mt-8 mb-8 slide-enter animate-delay-500 print:hidden">
+    <details v-if="bibtex" class="cite-details mb-2">
+      <summary class="cite-summary cursor-pointer select-none">
+        <span font-mono op50>> </span>
+        <span op50 hover:op80 transition>cite this post</span>
+      </summary>
+      <div class="cite-box mt-2">
+        <div class="cite-block">
+          <div class="cite-header">
+            <span class="cite-label font-mono text-xs op50">Cited as</span>
+            <button type="button" class="cite-copy font-mono text-xs" @click="copyCitation('plain')">
+              {{ copiedKey === 'plain' ? 'copied' : 'copy' }}
+            </button>
+          </div>
+          <p class="cite-plain">
+            {{ plainCitation }}
+          </p>
+        </div>
+        <div class="cite-block cite-block-divider">
+          <div class="cite-header">
+            <span class="cite-label font-mono text-xs op50">BibTeX</span>
+            <button type="button" class="cite-copy font-mono text-xs" @click="copyCitation('bibtex')">
+              {{ copiedKey === 'bibtex' ? 'copied' : 'copy' }}
+            </button>
+          </div>
+          <pre class="cite-code"><code>{{ bibtex }}</code></pre>
+        </div>
+      </div>
+    </details>
     <template v-if="frontmatter.duration">
       <span font-mono op50>> </span>
       <span op50>share on </span>
-      <a :href="blueskyUrl" target="_blank" op50>bluesky</a>
+      <a :href="blueskyUrl" target="_blank" rel="noopener noreferrer" op50>Bluesky</a>
       <span op25> / </span>
-      <a :href="tweetUrl" target="_blank" op50>twitter</a>
+      <a :href="tweetUrl" target="_blank" rel="noopener noreferrer" op50>X (Twitter)</a>
+      <span op25> / </span>
+      <a :href="hnUrl" target="_blank" rel="noopener noreferrer" op50>Hacker News</a>
+      <span op25> / </span>
+      <a :href="linkedinUrl" target="_blank" rel="noopener noreferrer" op50>LinkedIn</a>
     </template>
     <br>
     <span font-mono op50>> </span>
@@ -163,3 +325,63 @@ const ArtComponent = computed(() => {
     />
   </div>
 </template>
+
+<style scoped>
+.cite-summary {
+  list-style: none;
+}
+
+.cite-summary::-webkit-details-marker {
+  display: none;
+}
+
+.cite-box {
+  border: 1px solid rgba(125, 125, 125, 0.16);
+  border-radius: 4px;
+  background: rgba(125, 125, 125, 0.04);
+  padding: 0.7rem 1rem;
+}
+
+.cite-block-divider {
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid rgba(125, 125, 125, 0.12);
+}
+
+.cite-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+
+.cite-plain {
+  margin: 0 !important;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--fg);
+  word-break: break-word;
+}
+
+.cite-code {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  background: transparent !important;
+}
+
+.cite-copy {
+  border: 0;
+  background: transparent;
+  color: var(--fg-light);
+  cursor: pointer;
+  padding: 0.1rem 0.25rem;
+  transition: color 0.15s ease;
+}
+
+.cite-copy:hover {
+  color: var(--link-accent);
+}
+</style>

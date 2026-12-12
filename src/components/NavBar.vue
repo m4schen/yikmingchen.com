@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { hasMarginToc } from '~/logics'
+
 function toTop() {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   window.scrollTo({
@@ -8,7 +10,10 @@ function toTop() {
 }
 
 const { y: scroll } = useWindowScroll()
-const { height: winHeight } = useWindowSize()
+const { width: winWidth, height: winHeight } = useWindowSize()
+
+// Hide the floating back-to-top button when the margin TOC is visible (xl >= 1280px)
+const showBackToTop = computed(() => scroll.value > 300 && !(hasMarginToc.value && winWidth.value >= 1280))
 
 const RING_R = 19
 const RING_CIRC = 2 * Math.PI * RING_R
@@ -39,7 +44,7 @@ const ringDashOffset = computed(() => RING_CIRC * (1 - scrollProgress.value))
       title="Scroll to top"
       aria-label="Scroll to top"
       class="back-to-top"
-      :class="scroll > 300 ? 'back-to-top-visible' : 'op0! pointer-events-none translate-y-2'"
+      :class="showBackToTop ? 'back-to-top-visible' : 'op0! pointer-events-none translate-y-2'"
       @click="toTop()"
     >
       <svg class="back-to-top-ring" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">

@@ -5,7 +5,7 @@ tech: true
 lang: en
 type: note
 duration: 15min
-description: "C++ and Python templates following 0x3F's framework: red-blue open-interval binary search, sliding window, prefix sum/diff, monotonic stack & queue, sorting, and set-theory bitwise tricks."
+description: "C++ and Python algorithm study notes: red-blue open-interval binary search, sliding window, prefix sum/diff, monotonic stack & queue, sorting, and set-theory bitwise tricks."
 ---
 
 <div op50 text-sm mb-4 flex items-center gap-2>
@@ -22,15 +22,9 @@ Series: **Part I (Arrays, Binary Search, Sorting & Bitwise)** · [Part II (Trees
 
 ## Two Pointers & Sliding Window
 
-In 0x3F's framework, two pointers come in two flavors:
+Two pointers come in two flavors: opposite-direction pointers move inward from both ends (sorted 2Sum/3Sum, Container With Most Water, Trapping Rain Water), while same-direction pointers form a sliding window whenever the condition is monotonic.
 
-- **Opposite-direction pointers (`l`, `r`)**: sorted arrays (2Sum / 3Sum), Container With Most Water, Trapping Rain Water.
-- **Same-direction pointers (Sliding Window)**: requires monotonicity (expanding `r` makes the condition monotonically more/less likely).
-  - **Fixed-length `k`**: `enter window → update answer → leave window`.
-  - **Variable-length**:
-    - _Shorter is valid_ (find **longest**): shrink `l` while invalid, update answer outside `while`.
-    - _Longer is valid_ (find **shortest**): shrink `l` while valid, update answer inside `while`.
-    - _Exact `k`_ (e.g., subarrays with sum / distinct count `== k`): convert to `atLeast(k) - atLeast(k + 1)`.
+For a fixed-length window of size `k`, follow three steps: enter, update the answer, and leave. For a variable-length window, follow the monotonicity direction: when shorter windows are valid (finding the longest subarray), shrink `l` while invalid and update outside the loop; when longer windows are valid (finding the shortest subarray), shrink `l` while valid and update inside the loop. Queries asking for an exact count `k` usually reduce to `atLeast(k) - atLeast(k + 1)`.
 
 ```cpp
 // Variable-length sliding window (shorter is valid -> longest subarray with sum <= k)
@@ -49,38 +43,23 @@ int longestSubarray(const vector<int>& nums, int k) {
 
 ```python
 def longest_subarray(nums: list[int], k: int) -> int:
-    l = 0
-    s = 0
-    ans = 0
+    l = s = ans = 0
     for r, x in enumerate(nums):
-        s += x                    # 1. enter
-        while s > k:              # 2. shrink while invalid
+        s += x
+        while s > k:
             s -= nums[l]
             l += 1
-        ans = max(ans, r - l + 1) # 3. update answer
+        ans = max(ans, r - l + 1)
     return ans
 ```
 
-## Binary Search (0x3F Red-Blue Open Interval `(l, r)`)
+## Binary Search
 
-Maintain an **open interval `(l, r)`** of uncolored indices:
+Maintain an uncolored **open interval `(l, r)`** with a single invariant: every index `<= l` is red (`< target`) and every index `>= r` is blue (`>= target`). Start at `l = -1, r = n` and loop `while (l + 1 < r)` so `mid` always lies strictly inside `(l, r)` without infinite loops; when the loop ends, `r` is the first index with `nums[r] >= target`.
 
-- **Invariant:** every index `<= l` is **red** (`< target`), every index `>= r` is **blue** (`>= target`).
-- Initialize `l = -1, r = n` (both outside the array).
-- Loop `while (l + 1 < r)` — `mid` is strictly inside `(l, r)`, so infinite loops are impossible.
-- On exit, `l + 1 == r`: `r` is the first blue index (`nums[r] >= target`).
+On integer arrays, all four boundary queries reduce to one `lowerBound(nums, x)`: first `>= x` is `lowerBound(nums, x)`, first `> x` is `lowerBound(nums, x + 1)`, last `< x` is `lowerBound(nums, x) - 1`, and last `<= x` is `lowerBound(nums, x + 1) - 1`.
 
-All four integer queries reduce to a single `lowerBound(nums, x)`:
-
-- First `>= x`: `lowerBound(nums, x)`
-- First `> x`: `lowerBound(nums, x + 1)`
-- Last `< x`: `lowerBound(nums, x) - 1`
-- Last `<= x`: `lowerBound(nums, x + 1) - 1`
-
-For **Binary Search on Answer**:
-
-- **Minimize maximum** (`check(x)` is `false ... false, true ... true`) → return `r` (first blue).
-- **Maximize minimum** (`check(x)` is `true ... true, false ... false`) → keep `check(mid)` moving `l = mid`, return `l` (last red).
+Binary search on the answer follows the same invariant. To minimize a maximum (`false ... true`), set `r = mid` when `check(mid)` holds and return `r`; to maximize a minimum (`true ... false`), set `l = mid` when `check(mid)` holds and return `l`.
 
 ```cpp
 // First index i where nums[i] >= target (returns n if none)
@@ -88,10 +67,7 @@ int lowerBound(const vector<int>& nums, int target) {
   int l = -1, r = nums.size();
   while (l + 1 < r) {
     int mid = l + (r - l) / 2;
-    if (nums[mid] >= target)
-      r = mid; // blue
-    else
-      l = mid; // red
+    (nums[mid] >= target ? r : l) = mid;
   }
   return r;
 }
@@ -132,9 +108,7 @@ def min_feasible(lo: int, hi: int, check) -> int:
 
 ## Prefix Sum & Difference Array
 
-- **1D Prefix Sum:** `pre[i + 1] = pre[i] + nums[i]`; range `[l, r]` sum = `pre[r + 1] - pre[l]` in $O(1)$.
-- **2D Prefix Sum:** submatrix `[r1..r2][c1..c2]` sum = `s[r2+1][c2+1] - s[r1][c2+1] - s[r2+1][c1] + s[r1][c1]`.
-- **1D Difference Array:** range add `[l, r] += val` in $O(1)$ via `diff[l] += val; diff[r + 1] -= val`, then take prefix sum.
+A 1D prefix sum `pre[i + 1] = pre[i] + nums[i]` answers any closed range `[l, r]` in $O(1)$ via `pre[r + 1] - pre[l]`, and the 2D version answers submatrix `[r1..r2][c1..c2]` via `s[r2 + 1][c2 + 1] - s[r1][c2 + 1] - s[r2 + 1][c1] + s[r1][c1]`. For repeated range additions `[l, r] += val`, record `diff[l] += val` and `diff[r + 1] -= val` in $O(1)$, then reconstruct with a single prefix sum pass.
 
 ```cpp
 // 1D Prefix Sum
@@ -178,11 +152,11 @@ for i in range(1, n):
 
 ## Monotonic Stack & Monotonic Queue
 
-Both share 0x3F's core principle: **discard useless elements promptly so the remaining elements stay monotonic**.
+Both share the same core idea: **discard useless elements promptly so the remaining elements stay monotonic**.
 
-### Monotonic Stack (Next Greater / Smaller Element)
+### Monotonic Stack
 
-Store **indices**. Scanning left to right, whenever `nums[i]` beats `nums[st.top()]`, `nums[i]` is the answer for `st.top()` and `st.top()` is popped permanently.
+For next-greater or next-smaller queries, store indices on the stack. Scanning left to right, whenever `nums[i]` beats `nums[st.top()]`, the answer for `st.top()` is finalized and it can be popped immediately.
 
 ```cpp
 vector<int> nextGreater(const vector<int>& nums) {
@@ -211,9 +185,9 @@ def next_greater(nums: list[int]) -> list[int]:
     return ans
 ```
 
-### Monotonic Queue (Sliding Window Maximum)
+### Monotonic Queue
 
-Three steps per element: **1. Enter** (pop back while `<= nums[i]`, push `i`) → **2. Leave** (pop front if `<= i - k`) → **3. Record answer** (`nums[dq.front()]` once `i >= k - 1`).
+For sliding window maximum, each index takes three steps: pop smaller indices from the back and push `i`, drop the front if it has left the window (`<= i - k`), and record `nums[dq.front()]` once `i >= k - 1`.
 
 ```cpp
 vector<int> maxSlidingWindow(const vector<int>& nums, int k) {
@@ -251,9 +225,9 @@ def max_sliding_window(nums: list[int], k: int) -> list[int]:
 
 ## Sorting & Divide and Conquer
 
-### 3-Way Randomized QuickSort & QuickSelect
+### 3-Way QuickSort & QuickSelect
 
-Random pivot + 3-way Dutch National Flag partition avoids $O(n^2)$ on sorted inputs and heavy duplicates. QuickSelect finds the `k`-th smallest element (0-indexed) in $O(n)$ expected time.
+A random pivot paired with 3-way Dutch National Flag partitioning avoids $O(n^2)$ degradation on sorted inputs and heavy duplicates. Recursing into only the side containing `k` gives expected $O(n)$ QuickSelect for the 0-indexed `k`-th smallest element.
 
 ```cpp
 // Partition a[l..r] into < pivot, == pivot, > pivot; returns {lt, gt}
@@ -323,9 +297,9 @@ def quick_select(a: list[int], l: int, r: int, k: int) -> int:
     return a[l]
 ```
 
-### MergeSort (and Counting Inversions)
+### MergeSort & Inversion Count
 
-Stable $O(n \log n)$ worst-case, $O(n)$ extra space. When `a[j] < a[i]`, every element in `a[i..mid]` forms an inversion with `a[j]`.
+MergeSort is stable with $O(n \log n)$ worst-case time and $O(n)$ auxiliary space. During the merge, whenever `a[j] < a[i]`, every remaining element in `a[i..mid]` forms an inversion with `a[j]`, adding `mid - i + 1`.
 
 ```cpp
 long long mergeSort(vector<int>& a, vector<int>& tmp, int l, int r) {
@@ -364,9 +338,9 @@ def merge_sort(a: list[int], tmp: list[int], l: int, r: int) -> int:
     return inv
 ```
 
-## Bit Manipulation (0x3F Set Theory Lens)
+## Bit Manipulation
 
-View an integer `s` as a subset of `{0, 1, ..., n-1}`:
+Viewing an integer `s` as a subset of `{0, 1, ..., n - 1}` maps most bit tricks cleanly onto set operations:
 
 | Set Operation                   | Bitwise Formula             | Notes                                           |
 | ------------------------------- | --------------------------- | ----------------------------------------------- |
@@ -395,3 +369,7 @@ while sub:
 
 # Python negative-int gotcha: mask with 0xFFFFFFFF for 32-bit signed bit problems
 ```
+
+## References
+
+Study notes adapted from [0x3F (EndlessCheng)'s algorithm series & problem lists](https://leetcode.cn/circle/discuss/RvFUtj/) and [codeforces-go](https://github.com/EndlessCheng/codeforces-go).

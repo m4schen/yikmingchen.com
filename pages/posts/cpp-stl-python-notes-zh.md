@@ -38,22 +38,20 @@ description: "C++ STL 常用容器底层结构、迭代器要求、复杂度与�
 
 ### `vector`
 
-- 内存连续、缓存局部性最佳，顺序容器默认首选；最适合做二分查找（`lower_bound` / `upper_bound`）。
-- 排序去重惯用法：
+内存连续、缓存局部性最好，是顺序容器的默认首选，也最适合配合 `lower_bound` / `upper_bound` 做二分查找。常用的排序去重惯用法：
 
 ```cpp
 sort(v.begin(), v.end());
 v.erase(unique(v.begin(), v.end()), v.end());
 ```
 
-### `set` / `map`
+### `set` 与 `map`
 
-- 底层是红黑树，元素始终有序，仅提供双向迭代器（不支持随机访问）。
-- **避坑**：务必调用成员函数 `s.lower_bound(x)`（树上查找 $O(\log n)$），**不要**调用 `std::lower_bound(s.begin(), s.end(), x)`（对非随机访问迭代器会退化为 $O(n)$ 逐步前进）。
+底层是红黑树，元素始终有序，只提供双向迭代器而不支持随机访问。因此做二分查询时务必调用成员函数 `s.lower_bound(x)`（树上查找 $O(\log n)$），不要调用全局 `std::lower_bound(s.begin(), s.end(), x)`——后者对非随机访问迭代器会退化成 $O(n)$ 逐步前进。
 
-### `unordered_map` / `unordered_set`
+### `unordered_map` 与 `unordered_set`
 
-- 底层是哈希表（桶数组 + 拉链法）：
+底层是桶数组加拉链法的哈希表：
 
 ```text
 bucket array (vector)
@@ -61,8 +59,7 @@ bucket array (vector)
 linked nodes (separate chaining)
 ```
 
-- 平均 $O(1)$，哈希冲突严重时退化为 $O(n)$；仅支持前向迭代器，rehash 会使迭代器失效。
-- 自定义键（例如 `pair<int, int>`）需要提供哈希仿函数：
+平均复杂度 $O(1)$，哈希冲突严重时会退化到 $O(n)$；它只支持前向迭代器，发生 rehash 时已有迭代器会失效。使用 `pair<int, int>` 等自定义键时，需要提供哈希仿函数：
 
 ```cpp
 struct PairHash {
@@ -76,8 +73,7 @@ unordered_map<pair<int, int>, int, PairHash> mp;
 
 ### `priority_queue`
 
-- 底层默认用 `vector` 维护二叉堆（上浮 / 下沉）。
-- **比较器反直觉坑**：`priority_queue` 的比较器方向与 `std::sort` **相反**——`cmp(a, b) == true` 表示 `a` 优先级更低（`b` 更靠近堆顶）。
+底层默认用 `vector` 维护二叉堆。这里最容易写反的是比较器方向：`priority_queue` 与 `std::sort` 恰好**相反**，`cmp(a, b) == true` 表示 `a` 的优先级更低，即 `b` 更靠近堆顶。
 
 ```cpp
 // 小顶堆
@@ -119,10 +115,9 @@ sort(v.begin(), v.end());
 sort(v.begin(), v.end(), greater<int>());
 ```
 
-- 底层是 **Introsort（内省排序）**：快排 + 递归深度超 $2\lfloor\log_2 n\rfloor$ 时切堆排兜底 + 小区间插排。
-- **时间复杂度**：平均与**最坏**均为 $O(n \log n)$（堆排兜底避免了快排退化到 $O(n^2)$）；**空间**：$O(\log n)$。不稳定（需要稳定排序用 `stable_sort`）。
+`std::sort` 底层采用 **Introsort（内省排序）**：主体是快排，递归深度超过 $2\lfloor\log_2 n\rfloor$ 时切堆排序兜底，小区间再切插入排序。因此它的平均与最坏时间复杂度都是 $O(n \log n)$，空间 $O(\log n)$，但不保证稳定，需要保序时改用 `stable_sort`。
 
-对比参考：下面是未做随机主元或堆排兜底的原始 Lomuto 快排（最坏会退化为 $O(n^2)$）：
+对比来看，下面这种没有随机主元或堆排兜底的原始 Lomuto 快排，在极端有序输入下会退化到 $O(n^2)$：
 
 ```cpp
 void quickSort(vector<int>& a, int l, int r) {
@@ -143,7 +138,7 @@ void quickSort(vector<int>& a, int l, int r) {
 next_permutation(v.begin(), v.end());
 ```
 
-从右找第一个升序点，与右侧大于它的最小元素交换，再反转后缀。**时间**：最坏 $O(n)$、均摊 $O(1)$；**空间**：$O(1)$。
+从右向左找第一个升序点，与右侧大于它的最小元素交换后再反转后缀；单次最坏 $O(n)$，遍历全排列均摊 $O(1)$，空间 $O(1)$。
 
 ```cpp
 bool myNextPermutation(vector<int>& a) {
@@ -210,22 +205,22 @@ long long sum = accumulate(v.begin(), v.end(), 0LL);
 | `vector`                | `list`                             | $O(1)$ 索引与尾部增删              | `pop(0)` / `insert(0, x)` 为 $O(n)$；切片 `a[l:r]` 会拷贝 $O(r-l)$                              |
 | `deque` / `queue`       | `collections.deque`                | 两端均 $O(1)$                      | BFS 队列务必用 `append` / `popleft`；中间索引为 $O(n)$                                          |
 | `stack`                 | `list`                             | 尾部 `append` / `pop` $O(1)$       | 直接用普通 `list`                                                                               |
-| `priority_queue`        | `heapq`（操作 `list`）             | 增删 $O(\log n)$，`heapify` $O(n)$ | **默认小顶堆**；大顶堆存负数                                                                    |
+| `priority_queue`        | `heapq`（操作 `list`）             | 增删 $O(\log n)$，`heapify` $O(n)$ | 默认小顶堆，大顶堆存相反数                                                                      |
 | `unordered_map`         | `dict` / `defaultdict` / `Counter` | 平均 $O(1)$                        | Python 3.7+ 保持插入顺序                                                                        |
-| `unordered_set`         | `set`                              | 平均 $O(1)$                        | 元素需可哈希（用 `tuple` 而非 `list`）                                                          |
+| `unordered_set`         | `set`                              | 平均 $O(1)$                        | 元素需可哈希，用 `tuple` 而非 `list`                                                            |
 | `map` / `set`（红黑树） | 无内置平衡树                       | —                                  | 有第三方库时用 `sortedcontainers.SortedList`（LeetCode 内置），否则用 `bisect` 或懒删除 `heapq` |
 
 ### 算法映射
 
-| C++ STL                       | Python 对应                                | 说明                                               |
-| ----------------------------- | ------------------------------------------ | -------------------------------------------------- |
-| `sort`                        | `a.sort()` / `sorted(a)`                   | **Timsort**：稳定，最坏 $O(n \log n)$，空间 $O(n)$ |
-| 自定义比较器                  | `key=lambda ...` 或 `functools.cmp_to_key` | 优先用 `key=`（比 `cmp_to_key` 快得多）            |
-| `lower_bound` / `upper_bound` | `bisect_left(a, x)` / `bisect_right(a, x)` | 分别返回首个 `>= x` 和 `> x` 的下标                |
-| `reverse`                     | `a.reverse()` / `a[::-1]`                  | `.reverse()` 原地 $O(1)$ 空间；切片会新开数组      |
-| `accumulate`                  | `sum(a)` / `itertools.accumulate(a)`       | Python 整数不溢出；`accumulate` 直接生成前缀和     |
-| `next_permutation`            | `itertools.permutations(a)`                | 生成全部排列元组（不对重复元素去重）               |
-| `max_element` / `min_element` | `max(a, key=...)` / `min(a, key=...)`      | 直接返回值而非迭代器                               |
+| C++ STL                       | Python 对应                                | 说明                                           |
+| ----------------------------- | ------------------------------------------ | ---------------------------------------------- |
+| `sort`                        | `a.sort()` / `sorted(a)`                   | Timsort，稳定，最坏 $O(n \log n)$，空间 $O(n)$ |
+| 自定义比较器                  | `key=lambda ...` 或 `functools.cmp_to_key` | 优先用 `key=`（比 `cmp_to_key` 快得多）        |
+| `lower_bound` / `upper_bound` | `bisect_left(a, x)` / `bisect_right(a, x)` | 分别返回首个 `>= x` 和 `> x` 的下标            |
+| `reverse`                     | `a.reverse()` / `a[::-1]`                  | `.reverse()` 原地 $O(1)$ 空间；切片会新开数组  |
+| `accumulate`                  | `sum(a)` / `itertools.accumulate(a)`       | Python 整数不溢出；`accumulate` 直接生成前缀和 |
+| `next_permutation`            | `itertools.permutations(a)`                | 生成全部排列元组（不对重复元素去重）           |
+| `max_element` / `min_element` | `max(a, key=...)` / `min(a, key=...)`      | 直接返回值而非迭代器                           |
 
 ### Python 刷题常见坑与片段
 

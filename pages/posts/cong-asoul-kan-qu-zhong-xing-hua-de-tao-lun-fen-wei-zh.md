@@ -29,6 +29,6 @@ duration: 5min
 
 “魔怔比庸俗更接近真正的自由”
 
-## Reference
+## References
 
 自由平等的 a-soul 评论精神永不被击溃

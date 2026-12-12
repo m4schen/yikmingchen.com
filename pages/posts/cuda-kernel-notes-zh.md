@@ -20,9 +20,9 @@ description: "CUDA 入门与面试手撕算子速查：SIMT 线程层级、内�
 
 延伸阅读：CPU 侧多线程、`std::mutex` 与 Python GIL 见 [C++ 与 Python 并发编程速查](/posts/concurrency-cpp-python-notes-zh)。
 
-## 核心心智模型：SIMT 与线程层级
+## SIMT 与线程层级
 
-不同于 CPU 并发（少量重线程 + 锁协作），GPU 采用 **SIMT（单指令多线程）**同时调度数万个轻量级线程：
+不同于 CPU 靠少量重线程加锁协作，GPU 采用 **SIMT（单指令多线程）**同时调度数万个轻量级线程，按四层结构组织执行：
 
 ```text
 Grid（整次 Kernel 启动）
@@ -31,36 +31,32 @@ Grid（整次 Kernel 启动）
          └─ Thread（拥有独立寄存器与坐标编号）
 ```
 
-### 基础关键字与启动语法
+写 Kernel 最常用的几个限定符与内置坐标如下：
 
-| 语法                                           | 含义                                                                                            |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `__global__ void k(...)`                       | GPU 执行、CPU 启动（`k<<<grid, block, smemBytes, stream>>>(...)`），返回值必须为 `void`         |
-| `__device__` / `__host__`                      | 分别表示仅 GPU 可调 / 仅 CPU 可调的辅助函数（可同时标注）                                       |
-| `__shared__`                                   | 片上高速共享内存，**同一个 Block 内所有线程可见**                                               |
-| `__syncthreads()`                              | Block 内线程栅栏同步（**禁止放进会发生分支分化的 `if` 内**，否则死锁）                          |
-| `threadIdx`、`blockIdx`、`blockDim`、`gridDim` | 三维内置坐标（`x` / `y` / `z`）；一维全局索引：`int i = blockIdx.x * blockDim.x + threadIdx.x;` |
+| 语法                                           | 含义                                                                                         |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `__global__ void k(...)`                       | GPU 执行、CPU 启动，调用形式 `k<<<grid, block, smemBytes, stream>>>(...)`，返回值必为 `void` |
+| `__device__` / `__host__`                      | 分别表示仅 GPU 可调或仅 CPU 可调的辅助函数，可同时标注                                       |
+| `__shared__`                                   | 片上高速共享内存，同一 Block 内所有线程可见                                                  |
+| `__syncthreads()`                              | Block 内栅栏同步，切忌放进会发生分支分化的 `if` 中，否则死锁                                 |
+| `threadIdx`、`blockIdx`、`blockDim`、`gridDim` | 三维内置坐标，一维全局索引写作 `int i = blockIdx.x * blockDim.x + threadIdx.x;`              |
 
 ## 内存层级与核心优化原则
 
-| 内存层级                | 可见范围      | 近似延迟    | 核心优化要点                                                |
-| ----------------------- | ------------- | ----------- | ----------------------------------------------------------- |
-| **寄存器（Registers）** | 单线程私有    | ~1 周期     | 最快；单线程占用过多会降低 SM 占用率（Occupancy）           |
-| **共享内存 / L1**       | 单 Block 共享 | ~20–30 周期 | 分为 **32 个 Bank（每 Bank 4 字节）**，需避免 Bank Conflict |
-| **L2 缓存**             | 全卡共享      | ~200 周期   | 硬件自动管理，位于 HBM 之前                                 |
-| **全局显存（HBM）**     | 全卡共享      | ~400+ 周期  | 必须保证**合并访存（Coalesced Access）**                    |
+| 内存层级      | 可见范围      | 近似延迟    | 核心优化要点                                     |
+| ------------- | ------------- | ----------- | ------------------------------------------------ |
+| 寄存器        | 单线程私有    | ~1 周期     | 最快，但单线程占用过多会降低 SM 占用率           |
+| 共享内存 / L1 | 单 Block 共享 | ~20–30 周期 | 分为 32 个 4 字节 Bank，读写要避免 Bank Conflict |
+| L2 缓存       | 全卡共享      | ~200 周期   | 硬件自动管理，位于 HBM 之前                      |
+| 全局显存 HBM  | 全卡共享      | ~400+ 周期  | 必须尽量保证合并访存，减少非连续事务             |
 
-面试高频优化概念：
+写高性能算子，大部分优化都绕不开访存、Warp 执行和流式重叠这三条线。访问全局显存时，同一 Warp 内相邻线程读取连续的 4 字节地址，硬件会合并成单次 128 字节事务，跨步访问则会白白浪费带宽；落到片上共享内存后，32 个 4 字节 Bank 通过 `(addr / 4) % 32` 映射，若同一 Warp 内多个线程打到同一个 Bank 的不同地址就会发生 **Bank Conflict** 进而串行化，32×32 矩阵转置里把内维加一列写成 `tile[32][33]` 正是为了错开列方向的 Bank。
 
-1. **合并访存（Coalescing）**：同一 Warp 内相邻线程（0..31）访问连续的 4 字节地址，硬件会合并为单次 128 字节事务；跨步访问会严重浪费带宽。
-2. **分支分化（Warp Divergence）**：同一 Warp 内 32 个线程走了不同的 `if / else` 分支时，硬件会用掩码把两条路径串行跑一遍。
-3. **Bank Conflict**：同一 Warp 内多个线程访问同一 Shared Memory Bank（`(addr / 4) % 32`）的不同地址时会串行化。32×32 矩阵转置的经典解法是把内维 padding 1 位：`tile[32][33]`。
-4. **Warp Shuffle（`__shfl_down_sync`）**：Warp 内线程直接在寄存器之间交换数据，无需读写共享内存或调 `__syncthreads()`。
-5. **CUDA Stream（流）**：CPU 发射 Kernel 是异步立即返回的；同一 Stream 内按序执行，不同 Stream 可并行重叠 H2D 拷贝、计算与 D2H 拷贝。
+在指令执行上，一个 Warp 内的 32 个线程锁步运行，遇到不同的 `if / else` 分支会产生**分支分化**，硬件只能用掩码把两条路径串行跑完。如果只需要在 Warp 内部交换数据做归约，可以直接用 `__shfl_down_sync` 这类 Warp Shuffle 指令在寄存器之间传递，既不碰共享内存也不需要 `__syncthreads()`。而在 Host 与 Device 的交互上，CPU 发射 Kernel 是异步立即返回的：同一 **CUDA Stream** 里的任务按序执行，把任务拆到不同 Stream 里就能让 H2D 拷贝、计算与 D2H 拷贝并行重叠。
 
 ## 面试高频手撕算子模板
 
-### 1. Vector Add（入门骨架 + Host 启动流程）
+### Vector Add
 
 ```cpp
 __global__ void vecAdd(const float* a, const float* b, float* c, int n) {
@@ -88,7 +84,7 @@ void runVecAdd(const float* h_a, const float* h_b, float* h_c, int n) {
 }
 ```
 
-### 2. 并行归约求和（Warp Shuffle + Block Reduce）
+### 并行归约求和
 
 现代标准写法：先用 Grid-Stride Loop 累加，再用 `__shfl_down_sync` 做 Warp 内归约，最后把每个 Warp 的结果汇总到共享内存由第 0 号 Warp 完成收尾。
 
@@ -122,7 +118,7 @@ __global__ void blockReduceSum(const float* input, float* output, int n) {
 }
 ```
 
-### 3. 无 Bank Conflict 矩阵转置（`TILE = 32`）
+### 无 Bank Conflict 矩阵转置
 
 全局读与全局写全部合并访存；`tile[TILE][TILE + 1]` 错开列方向 Bank 编号，消除 32 路 Bank Conflict。
 
@@ -145,7 +141,7 @@ __global__ void transpose(const float* in, float* out, int rows, int cols) {
 }
 ```
 
-### 4. 分块矩阵乘法（Tiled GEMM：`C = A × B`）
+### 分块矩阵乘法（Tiled GEMM）
 
 每个 `BM × BM` 的 Block 把 `A` 和 `B` 的子块搬进共享内存，每个加载进来的浮点数复用 `BM` 次，将全局显存读取量压缩 `BM` 倍。
 
@@ -177,9 +173,9 @@ __global__ void tiledGemm(const float* A, const float* B, float* C, int M, int N
 }
 ```
 
-### 5. 按行 Warp Softmax（数值稳定版）
+### 按行 Warp Softmax
 
-AI Infra 面试最高频算子之一（也是 FlashAttention 的核心积木）：每个 Warp 负责一行，先归约求最大值防止 `expf` 溢出，再归约求和并归一化。
+AI Infra 面试最高频的算子之一，也是 FlashAttention 的核心积木：每个 Warp 负责一行，先归约求最大值防止 `expf` 溢出，再归约求和并归一化。
 
 ```cpp
 __device__ __forceinline__ float warpReduceMax(float val) {
@@ -210,9 +206,8 @@ __global__ void warpSoftmax(const float* x, float* y, int cols) {
 }
 ```
 
-## 官方文档与系统学习路线
+## References
 
-- **官方权威语法与规范**：[NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/)（执行模型、内存层级、Warp 原语、Stream 的最权威手册）与 [CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/)。
-- **经典教材**：_Programming Massively Parallel Processors (PMPP, 4th Ed.)_（Wen-mei Hwu 等著）——系统理解 Tiling、归约、前缀和与卷积的最佳教材。
-- **步进式手写优化名篇**：[How to Optimize a CUDA Matmul Kernel](https://siboehm.com/articles/22/CUDA-MMM)（Simon Boehm，从朴素 GEMM 一步步优化到逼近 cuBLAS）与 NVIDIA 官方 [Optimizing Parallel Reduction in CUDA](https://developer.download.nvidia.com/assets/cuda/files/reduction.pdf)（Mark Harris）。
-- **AI Infra 实战与刷题**：[GPU MODE Lectures](https://github.com/gpu-mode/lectures)（CUDA / Triton / PyTorch 算子与 FlashAttention）、[NVIDIA CUTLASS](https://github.com/NVIDIA/cutlass)（工业级 GEMM / Attention C++ 模板库）、[LeetGPU](https://leetgpu.com/)（在线手写 CUDA 算子刷题）与 [GPU Puzzles](https://github.com/srush/GPU-Puzzles)。
+- 官方语法与规范：[NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/) 与 [CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/)
+- 步进式优化：Simon Boehm 的 [How to Optimize a CUDA Matmul Kernel](https://siboehm.com/articles/22/CUDA-MMM)与 Mark Harris 的 [Optimizing Parallel Reduction in CUDA](https://developer.download.nvidia.com/assets/cuda/files/reduction.pdf)。
+- 现代实战与刷题：[GPU MODE Lectures](https://github.com/gpu-mode/lectures)、[NVIDIA CUTLASS](https://github.com/NVIDIA/cutlass)、[LeetGPU](https://leetgpu.com/) 与 [GPU Puzzles](https://github.com/srush/GPU-Puzzles)。

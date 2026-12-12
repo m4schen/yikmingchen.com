@@ -18,18 +18,13 @@ description: "笔试 ACM 模式下的 C++ 与 Python 实用快读模板（含 Py
 
 [[toc]]
 
-## 核心区别
-
-- **手动处理输入输出**：与 LeetCode 写好函数签名不同，ACM 模式必须自己从标准输入读取数据并格式化输出到标准输出。
-- **单次运行多组用例**：常见 `T` 组测试（`while (T--)`）或读到 EOF 为止。**每组用例之间必须重置所有全局状态**。
+与 LeetCode 写好函数签名不同，ACM 模式需要自己从标准输入读取数据并格式化输出，而且单次运行往往包含 `T` 组用例或一直读到 EOF——每组用例开始前必须重置所有全局状态。
 
 ## C++ ACM 模板与技巧
 
 ### 快读与常用头文件
 
-- `main()` 开头固定加上 `ios::sync_with_stdio(false); cin.tie(nullptr);`。
-- 换行用 `'\n'`，不要用 `endl`（`endl` 会强制刷新缓冲区，大输出容易 TLE）。
-- 优先试万能头 `<bits/stdc++.h>`，不支持时使用下面的备用头文件：
+`main()` 开头固定加上 `ios::sync_with_stdio(false); cin.tie(nullptr);`，换行一律用 `'\n'` 而不是会强制刷新缓冲区的 `endl`。编译器支持时直接用万能头 `<bits/stdc++.h>`，不支持时换回下面这套常用头文件：
 
 ```cpp
 #include <algorithm>
@@ -86,7 +81,9 @@ while (getline(ss, token, ','))
   nums.push_back(stoi(token));
 ```
 
-### `scanf` / `printf`（格式化小数时）
+### `scanf` 与 `printf`
+
+需要精确控制小数位数时，`scanf` 与 `printf` 通常比 `iomanip` 更顺手，但开启 `sync_with_stdio(false)` 后不要与 `cin` / `cout` 混用：
 
 ```cpp
 int n;
@@ -104,12 +101,9 @@ printf("String: %s\n", s.c_str());
 
 ## Python ACM 模板与技巧
 
-### 1. 迭代器按 Token 读取（默认首选）
+### 迭代器按 Token 读取
 
-用 `sys.stdin.read().split()` 一次性把全部输入读入内存，再套一层 `iter(...)` 并封装 `next_int` / `next_str`，手感最接近 C++ 的 `cin >> x`：
-
-- **快**：只触发一次底层读取，远快于循环调 `input()`。
-- **抗格式污染**：自动忽略多余空格、空行，以及数据被随意拆成多行的情况。
+刷题默认首选 `sys.stdin.read().split()` 一次性把全部输入读入内存，再套一层 `iter(...)` 并封装 `next_int` 与 `next_str`。这样只触发一次底层读取，远快于循环调用 `input()`，而且自动忽略多余空格、空行和随意换行，写起来最接近 C++ 的 `cin >> x`。
 
 ```python
 import sys
@@ -139,7 +133,7 @@ if __name__ == "__main__":
     main()
 ```
 
-如果是**不定组数读到 EOF**：
+如果是**不定组数读到 EOF**，用海象运算符配合 `next(it, None)` 即可：
 
 ```python
 it = iter(sys.stdin.read().split())
@@ -149,9 +143,9 @@ while (tok := next(it, None)) is not None:
     # 处理当前用例
 ```
 
-### 2. 按行与自定义分隔符读取（`sys.stdin.readline`）
+### 按行与分隔符读取
 
-当**换行边界或行内空格有语义**（如整句字符串、逗号分隔、交互题）时，改用 `sys.stdin.readline`：
+当换行边界或行内空格本身有语义时——比如整句字符串、逗号分隔数据或交互题——改用 `sys.stdin.readline`：
 
 ```python
 import sys
@@ -172,14 +166,9 @@ for raw in sys.stdin:
     # 处理当前行
 ```
 
-### Python 性能与细节避坑
+用 Python 写 ACM 题有几个固定习惯值得养成：涉及树或图递归时先写 `sys.setrecursionlimit(10**6)`；循环里把输出先攒进 `out = []`，最后用一次 `sys.stdout.write("\n".join(out) + "\n")` 写出；主逻辑放进 `main()` 函数，因为局部变量的访问速度明显快于模块级全局变量；保留小数直接用 `f"{val:.2f}"`。
 
-- **递归上限**：涉及树 / 图递归必写 `sys.setrecursionlimit(10**6)`。
-- **批量输出**：循环里把结果放进 `out = []`，最后一次 `sys.stdout.write("\n".join(out) + "\n")`。
-- **逻辑放进 `main()` 函数**：Python 局部变量访问速度明显快于模块级全局变量。
-- **保留小数**：`f"{val:.2f}"`。
-
-## 调试与黑盒自测清单
+## 调试与黑盒自测
 
 调试日志统一打印到 `stderr`（C++ 用 `cerr`，Python 用 `file=sys.stderr`），并由开关控制，避免污染标准输出：
 
@@ -197,12 +186,10 @@ def dbg(*args) -> None:
         print("[DEBUG]", *args, file=sys.stderr)
 ```
 
-### 黑盒笔试「隐形杀手」检查表
+黑盒评测看不到具体挂在哪一组数据时，提交前按这几项过一遍最省时间：
 
-1. **整数溢出（C++）**：求和、乘法以及 `accumulate(..., 0LL)` 统一用 `long long`。
-2. **多组用例未清空全局状态**：每次 `solve()` 前清零全局数组 / 邻接表 / 哈希表。
-3. **未初始化变量 / 数组越界**。
-4. **递归栈溢出（Python）**：忘了加 `sys.setrecursionlimit(10**6)`。
-5. **残留换行符（C++）**：`cin >>` 后面紧跟 `getline` 忘了 `cin.ignore`。
-6. **手造极端边界**：`n = 0`、`n = 1`、全相等、全负数、已升序 / 降序、最大数据规模。
-7. **对拍（时间允许时）**：随机生成小数据，把高效解法与暴力解法输出逐一比对。
+- C++ 里的求和、乘法以及 `accumulate(..., 0LL)` 统一用 `long long`，避免 32 位溢出。
+- 多组用例下，每次 `solve()` 前清空全局数组、邻接表与哈希表，并检查变量初始化与数组越界。
+- C++ 在 `cin >>` 后紧跟 `getline` 记得先 `cin.ignore`；Python 做深递归记得调高 `sys.setrecursionlimit`。
+- 手造几组极端边界：`n = 0`、`n = 1`、全相等、全负数、已升序或降序，以及最大数据规模。
+- 时间允许时写个随机小数据生成器，把高效解法和暴力解法的输出对拍一遍。

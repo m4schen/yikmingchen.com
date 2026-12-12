@@ -242,7 +242,7 @@ def bellman_ford(n: int, edges: list[tuple[int, int, int]], start: int) -> list[
 
 ## Floyd-Warshall
 
-按 0x3F 的 DP 视角：定义 `dfs(k, i, j)` 为只经过 `{0..k}` 中间点时 `i` 到 `j` 的最短路，1:1 翻译为二维滚动数组即可看出 **`k` 必须在最外层**：
+从 DP 视角看：定义 `dfs(k, i, j)` 为只经过 `{0..k}` 中间点时 `i` 到 `j` 的最短路，1:1 翻译为二维滚动数组即可看出 **`k` 必须在最外层**：
 
 ```text
 f[k + 1][i][j] = min(f[k][i][j], f[k][i][k] + f[k][k][j])
@@ -320,3 +320,7 @@ def kmp_search(s: str, p: str) -> int:
         if j == len(p): return i - j + 1
     return -1
 ```
+
+## References
+
+本篇为学习[灵茶山艾府（0x3F）基础算法精讲与题单](https://leetcode.cn/circle/discuss/RvFUtj/)及 [codeforces-go](https://github.com/EndlessCheng/codeforces-go) 过程中的个人笔记与模板整理。

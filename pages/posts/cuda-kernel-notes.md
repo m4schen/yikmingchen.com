@@ -20,9 +20,9 @@ description: "Starter reference for CUDA programming: SIMT thread hierarchy, mem
 
 Related: for CPU-side threads, `std::mutex`, and the Python GIL, see [C++ & Python Concurrency Notes](/posts/concurrency-cpp-python-notes).
 
-## Core Mental Model: SIMT & Thread Hierarchy
+## SIMT & Thread Hierarchy
 
-Unlike CPU threads (MIMD, few heavy threads coordinated with locks), a GPU runs **tens of thousands of lightweight threads in SIMT** (Single Instruction, Multiple Threads):
+Unlike CPUs, which coordinate a few heavy threads with locks, a GPU runs tens of thousands of lightweight threads under **SIMT** (Single Instruction, Multiple Threads), organized into four levels:
 
 ```text
 Grid (entire kernel launch)
@@ -31,36 +31,32 @@ Grid (entire kernel launch)
          └─ Thread (has its own registers & local index)
 ```
 
-### Qualifiers & Launch Syntax
+The qualifiers and built-in coordinates used in almost every kernel:
 
-| Syntax                                         | Meaning                                                                                                    |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `__global__ void k(...)`                       | Runs on GPU, called from CPU (`k<<<grid, block, smemBytes, stream>>>(...)`); must return `void`            |
-| `__device__` / `__host__`                      | Helper function callable on GPU / CPU (can combine both)                                                   |
-| `__shared__`                                   | On-chip fast SRAM shared across all threads in the **same block**                                          |
-| `__syncthreads()`                              | Block-level barrier (all threads in a block must reach it — never put inside a divergent `if`!)            |
-| `threadIdx`, `blockIdx`, `blockDim`, `gridDim` | 3D built-in coordinates (`x`, `y`, `z`); 1D global index: `int i = blockIdx.x * blockDim.x + threadIdx.x;` |
+| Syntax                                         | Meaning                                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `__global__ void k(...)`                       | Runs on GPU, called from CPU via `k<<<grid, block, smemBytes, stream>>>(...)`; must return `void` |
+| `__device__` / `__host__`                      | Helper function callable on GPU or CPU; both qualifiers can be combined                           |
+| `__shared__`                                   | Fast on-chip SRAM visible to all threads in the same block                                        |
+| `__syncthreads()`                              | Block-level barrier; never place inside a divergent `if` or threads will deadlock                 |
+| `threadIdx`, `blockIdx`, `blockDim`, `gridDim` | 3D built-in coordinates; the 1D global index is `int i = blockIdx.x * blockDim.x + threadIdx.x;`  |
 
-## Memory Hierarchy & Key Performance Rules
+## Memory Hierarchy & Performance Rules
 
-| Memory                  | Scope             | Latency (approx.) | Key Rule                                                                 |
-| ----------------------- | ----------------- | ----------------- | ------------------------------------------------------------------------ |
-| **Registers**           | Per thread        | ~1 cycle          | Fastest; too many registers per thread reduces occupancy                 |
-| **Shared Memory / L1**  | Per block (on SM) | ~20–30 cycles     | Divided into **32 banks (4 bytes each)**; avoid bank conflicts           |
-| **L2 Cache**            | Whole GPU         | ~200 cycles       | Hardware-managed cache in front of HBM                                   |
-| **Global Memory (HBM)** | Whole GPU         | ~400+ cycles      | Must use **coalesced access** (adjacent threads read adjacent addresses) |
+| Memory              | Scope             | Latency (approx.) | Key Rule                                                   |
+| ------------------- | ----------------- | ----------------- | ---------------------------------------------------------- |
+| Registers           | Per thread        | ~1 cycle          | Fastest, but using too many per thread lowers SM occupancy |
+| Shared Memory / L1  | Per block (on SM) | ~20–30 cycles     | Split into 32 four-byte banks; watch for bank conflicts    |
+| L2 Cache            | Whole GPU         | ~200 cycles       | Hardware-managed cache sitting in front of HBM             |
+| Global Memory (HBM) | Whole GPU         | ~400+ cycles      | Keep loads and stores coalesced across each warp           |
 
-Four interview-favorite optimization concepts:
+Most kernel optimization comes down to memory access, warp execution, and stream overlap. In global memory, adjacent threads `0..31` reading contiguous 4-byte floats coalesce into a single 128-byte transaction, whereas strided access wastes bandwidth. Inside shared memory, addresses map to 32 banks via `(addr / 4) % 32`; when multiple threads in a warp hit different addresses in the same bank, the **bank conflict** serializes them, which is why a 32×32 matrix transpose pads its inner dimension to `tile[32][33]`.
 
-1. **Memory Coalescing:** Threads `0..31` in a warp accessing contiguous 4-byte floats merge into one 128-byte transaction; strided access wastes bandwidth.
-2. **Warp Divergence:** If threads in the same 32-thread warp take different `if / else` branches, the hardware serializes both paths with masking.
-3. **Shared Memory Bank Conflict:** Two threads in a warp hitting different addresses in the **same bank** (`(addr / 4) % 32`) serialize. Classic fix for 32×32 matrix transpose: pad the inner dimension to `tile[32][33]`.
-4. **Warp Shuffle (`__shfl_down_sync`):** Exchange values directly between registers inside a warp without touching shared memory or calling `__syncthreads()`.
-5. **CUDA Streams:** Kernel launches return immediately to the CPU (asynchronous). Operations in the same stream run in order; separate streams can overlap H2D copy, compute, and D2H copy.
+Because the 32 threads in a warp run in lockstep, taking different `if / else` branches causes **warp divergence** and forces hardware to serialize both paths with masking. Whenever threads in the same warp need to exchange values for a reduction, warp shuffle instructions like `__shfl_down_sync` pass data directly between registers without touching shared memory or calling `__syncthreads()`. On the host side, kernel launches return immediately to the CPU: work queued on one **CUDA stream** runs in order, while separate streams let H2D transfers, compute, and D2H transfers overlap.
 
 ## Canonical Hand-Written Kernels
 
-### 1. Vector Add (Hello World + Host Boilerplate)
+### Vector Add
 
 ```cpp
 __global__ void vecAdd(const float* a, const float* b, float* c, int n) {
@@ -88,7 +84,7 @@ void runVecAdd(const float* h_a, const float* h_b, float* h_c, int n) {
 }
 ```
 
-### 2. Parallel Reduction (Warp Shuffle + Block Sum)
+### Parallel Reduction
 
 Modern reduction avoids slow shared-memory loops inside a warp by using `__shfl_down_sync`, then reduces the per-warp partials in shared memory.
 
@@ -124,7 +120,7 @@ __global__ void blockReduceSum(const float* input, float* output, int n) {
 }
 ```
 
-### 3. Bank-Conflict-Free Matrix Transpose (`TILE = 32`)
+### Bank-Conflict-Free Matrix Transpose
 
 Both global loads and global stores are coalesced; padding `tile[TILE][TILE + 1]` shifts each column into a different shared-memory bank.
 
@@ -147,9 +143,9 @@ __global__ void transpose(const float* in, float* out, int rows, int cols) {
 }
 ```
 
-### 4. Tiled GEMM (`C = A × B` in Shared Memory)
+### Tiled GEMM
 
-Each `TILE × TILE` block loads tiles of `A` and `B` into shared memory once and reuses every loaded float `TILE` times, cutting global HBM reads by `TILE`×.
+Each `BM × BM` block loads tiles of `A` and `B` into shared memory once and reuses every loaded float `BM` times, cutting global HBM reads by `BM`×.
 
 ```cpp
 constexpr int BM = 16;
@@ -179,7 +175,7 @@ __global__ void tiledGemm(const float* A, const float* B, float* C, int M, int N
 }
 ```
 
-### 5. Row-Wise Warp Softmax (Numerically Stable)
+### Row-Wise Warp Softmax
 
 Each warp processes one row of length `cols`: subtract row max first to prevent `expf` overflow, then normalize by the sum.
 
@@ -212,9 +208,8 @@ __global__ void warpSoftmax(const float* x, float* y, int cols) {
 }
 ```
 
-## Official References & Learning Path
+## References
 
-- **Official Syntax & Spec:** [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/) (the canonical manual for execution model, memory, warp primitives, and streams) and [CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/).
-- **Textbook:** _Programming Massively Parallel Processors (PMPP, 4th Ed.)_ by Wen-mei Hwu, David Kirk, and Izzat El Hajj — best structured foundation for chapters on tiling, reduction, scan, and convolution.
-- **Classic Step-by-Step Optimization Guides:** [How to Optimize a CUDA Matmul Kernel](https://siboehm.com/articles/22/CUDA-MMM) (Simon Boehm — takes GEMM from naive to ~95% of cuBLAS) and NVIDIA's [Optimizing Parallel Reduction in CUDA](https://developer.download.nvidia.com/assets/cuda/files/reduction.pdf) (Mark Harris).
-- **Modern AI Infra & Practice:** [GPU MODE Lectures](https://github.com/gpu-mode/lectures) (CUDA, Triton, PyTorch kernels, FlashAttention), [NVIDIA CUTLASS](https://github.com/NVIDIA/cutlass) (production C++ template library for GEMM/Attention), [LeetGPU](https://leetgpu.com/), and [GPU Puzzles](https://github.com/srush/GPU-Puzzles).
+- Official syntax and spec: [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/) and [CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/) are the canonical manuals for execution model, memory, warp primitives, and streams.
+- Step-by-step optimization guides: Simon Boehm's [How to Optimize a CUDA Matmul Kernel](https://siboehm.com/articles/22/CUDA-MMM) (from naive GEMM to near-cuBLAS) and Mark Harris's [Optimizing Parallel Reduction in CUDA](https://developer.download.nvidia.com/assets/cuda/files/reduction.pdf).
+- Practice and modern AI infra: [GPU MODE Lectures](https://github.com/gpu-mode/lectures), [NVIDIA CUTLASS](https://github.com/NVIDIA/cutlass), [LeetGPU](https://leetgpu.com/), and [GPU Puzzles](https://github.com/srush/GPU-Puzzles).

@@ -250,7 +250,7 @@ def bellman_ford(n: int, edges: list[tuple[int, int, int]], start: int) -> list[
 
 ## Floyd-Warshall
 
-Following 0x3F's DP view: define `dfs(k, i, j)` as the shortest path from `i` to `j` using only intermediate nodes in `{0..k}`. Translating to 2D in-place DP explains why **`k` must be the outer loop**:
+From a DP perspective: define `dfs(k, i, j)` as the shortest path from `i` to `j` using only intermediate nodes in `{0..k}`. Translating to 2D in-place DP explains why **`k` must be the outer loop**:
 
 ```text
 f[k + 1][i][j] = min(f[k][i][j], f[k][i][k] + f[k][k][j])
@@ -335,3 +335,7 @@ def kmp_search(s: str, p: str) -> int:
             return i - j + 1
     return -1
 ```
+
+## References
+
+Study notes adapted from [0x3F (EndlessCheng)'s algorithm series & problem lists](https://leetcode.cn/circle/discuss/RvFUtj/) and [codeforces-go](https://github.com/EndlessCheng/codeforces-go).

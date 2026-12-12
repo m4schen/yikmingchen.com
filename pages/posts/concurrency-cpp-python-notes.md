@@ -20,26 +20,23 @@ description: "Quick reference for CPU concurrency in C++ and Python: processes v
 
 Related: for GPU-side SIMT parallelism, shared memory, and CUDA streams, see [CUDA Basics & Hand-Written Kernel Notes](/posts/cuda-kernel-notes).
 
-## Process vs. Thread vs. Coroutine
+## Process, Thread, and Coroutine
 
-| Model                     | Memory Space               | Scheduling                          | Context-Switch Cost | Best Workload                                              |
-| ------------------------- | -------------------------- | ----------------------------------- | ------------------- | ---------------------------------------------------------- |
-| **Process**               | Isolated (IPC needed)      | OS kernel (preemptive)              | High                | Pure-Python CPU-bound, fault isolation                     |
-| **Thread**                | Shared heap, private stack | OS kernel (preemptive)              | Medium              | C++ CPU-bound, blocking I/O                                |
-| **Coroutine (`asyncio`)** | Single thread, shared heap | User-space event loop (cooperative) | Very low            | High-concurrency network I/O (HTTP, RPC, serving gateways) |
+The three CPU concurrency models trade off memory isolation against scheduling overhead:
+
+| Model                 | Memory Space               | Scheduling                         | Switch Cost | Best Workload                                       |
+| --------------------- | -------------------------- | ---------------------------------- | ----------- | --------------------------------------------------- |
+| Process               | Isolated, requires IPC     | OS kernel, preemptive              | High        | Pure-Python CPU-bound work, fault isolation         |
+| Thread                | Shared heap, private stack | OS kernel, preemptive              | Medium      | C++ CPU-bound compute, blocking I/O                 |
+| Coroutine (`asyncio`) | Single thread, shared heap | User-space event loop, cooperative | Very low    | High-concurrency network I/O, RPC, serving gateways |
 
 ## Python Concurrency & the GIL
 
-### What the GIL Actually Is
+In standard CPython, the **Global Interpreter Lock (GIL)** is a mutex protecting object reference counts and interpreter internals, so at most one thread executes Python bytecode at a time inside a single process.
 
-In standard CPython, the **Global Interpreter Lock (GIL)** is a mutex protecting Python object reference counts and interpreter internals. At most **one thread executes Python bytecode at a time** inside a single process.
+For pure-Python CPU-bound loops, multi-threading cannot use multiple cores and often runs slower because of lock contention; reach for `multiprocessing` / `ProcessPoolExecutor` or move the hot loop to C++, Cython, or Rust. I/O-bound workloads are a different story: CPython releases the GIL during blocking network and disk syscalls, so both `threading` and `asyncio` scale well, with `asyncio` preferred when juggling thousands of concurrent sockets.
 
-### Practical Rules
-
-- **I/O-bound tasks (`threading` / `asyncio`):** Both scale well because the GIL is **released** during blocking I/O syscalls (sockets, disk, `time.sleep`). Prefer `asyncio` for thousands of concurrent network requests.
-- **Pure-Python CPU-bound tasks:** Multi-threading does _not_ speed up pure Python loops (and can even slow them down due to GIL contention). Use `multiprocessing` / `ProcessPoolExecutor`, or move the hot loop to C++/Cython/Rust.
-- **Why AI frameworks (PyTorch / NumPy / vLLM) still use Python:** Heavy numeric kernels run in C++ / CUDA and explicitly **release the GIL** (`Py_BEGIN_ALLOW_THREADS`) before calling into C++ or launching GPU kernels.
-- **Free-threaded Python (PEP 703):** Python 3.13+ introduced an experimental `--disable-gil` (`3.13t` / `3.14t`) build that removes the GIL using biased reference counting and per-object locks.
+That same mechanism explains why PyTorch, NumPy, and vLLM still use Python on top: heavy numeric kernels run in C++ and CUDA and explicitly release the GIL via `Py_BEGIN_ALLOW_THREADS` before executing native work or launching GPU kernels. On top of that, Python 3.13+ introduced an experimental `--disable-gil` free-threaded build (PEP 703) that uses biased reference counting and per-object locks to remove the GIL over time.
 
 ```python
 import asyncio
@@ -66,25 +63,22 @@ with ThreadPoolExecutor(max_workers=8) as pool:
 
 ## C++ Synchronization Primitives
 
-| Primitive                   | Header                 | When to Use                                                                                            |
-| --------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------ |
-| `std::mutex`                | `<mutex>`              | Basic mutual exclusion (never call `.lock()`/`.unlock()` manually; use RAII wrappers)                  |
-| `std::lock_guard<mutex>`    | `<mutex>`              | Minimal RAII lock for a single scope; cannot unlock early                                              |
-| `std::unique_lock<mutex>`   | `<mutex>`              | Flexible RAII lock; required by `std::condition_variable` (supports manual unlock/relock)              |
-| `std::scoped_lock` (C++17)  | `<mutex>`              | Lock **multiple mutexes** atomically without deadlock                                                  |
-| `std::shared_mutex` (C++17) | `<shared_mutex>`       | Read-write lock: multiple concurrent readers (`shared_lock`), exclusive writer (`unique_lock`)         |
-| `std::condition_variable`   | `<condition_variable>` | Sleep until a predicate becomes true (producer-consumer, thread pool)                                  |
-| `std::atomic<T>`            | `<atomic>`             | Lock-free counters, flags, state machines (`memory_order_relaxed` / `acquire` / `release` / `seq_cst`) |
-| `std::call_once`            | `<mutex>`              | Run one-time initialization safely across threads                                                      |
+| Primitive                 | Header                 | When to Use                                                                                       |
+| ------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------- |
+| `std::mutex`              | `<mutex>`              | Basic mutual exclusion; always pair with RAII instead of manual `.lock()` / `.unlock()`           |
+| `std::lock_guard<mutex>`  | `<mutex>`              | Minimal scope-bound RAII lock; cannot unlock early                                                |
+| `std::unique_lock<mutex>` | `<mutex>`              | Flexible RAII lock supporting manual unlock/relock; required by `std::condition_variable`         |
+| `std::scoped_lock`        | `<mutex>`              | C++17 multi-mutex lock that acquires several mutexes without deadlock                             |
+| `std::shared_mutex`       | `<shared_mutex>`       | C++17 read-write lock: concurrent readers with `shared_lock`, exclusive writer with `unique_lock` |
+| `std::condition_variable` | `<condition_variable>` | Sleep until a predicate holds, as in producer-consumer queues and thread pools                    |
+| `std::atomic<T>`          | `<atomic>`             | Lock-free counters and flags with `relaxed`, `acquire`, `release`, or `seq_cst` ordering          |
+| `std::call_once`          | `<mutex>`              | Thread-safe one-time initialization                                                               |
 
-### Two Classic Pitfalls
-
-1. **Deadlock (4 Coffman conditions):** mutual exclusion, hold-and-wait, no preemption, circular wait. Break circular wait by enforcing a **global lock order** or locking multiple mutexes at once via `std::scoped_lock lk(m1, m2);`.
-2. **Spurious wakeups on `condition_variable`:** Never call `cv.wait(lk)` without a loop/predicate. Always write `cv.wait(lk, [&] { return ready; });`.
+Two classic bugs show up constantly in lock-based code. The first is **deadlock**, which happens when mutual exclusion, hold-and-wait, no preemption, and circular wait hold at once; break circular wait by enforcing a global lock order or acquiring multiple mutexes together with `std::scoped_lock lk(m1, m2);`. The second is **spurious wakeup** on `std::condition_variable`: never call bare `cv.wait(lk)` without re-checking state, and always pass a predicate like `cv.wait(lk, [&] { return ready; });`.
 
 ## Interview Hand-Written Templates
 
-### 1. Bounded Blocking Queue (Producer-Consumer)
+### Bounded Blocking Queue
 
 ```cpp
 #include <condition_variable>
@@ -148,7 +142,7 @@ class BlockingQueue:
             return item
 ```
 
-### 2. Minimal C++ Thread Pool
+### Minimal C++ Thread Pool
 
 ```cpp
 #include <condition_variable>
@@ -203,7 +197,7 @@ public:
 };
 ```
 
-### 3. Thread-Safe Singleton (C++11 Magic Statics)
+### Thread-Safe Singleton
 
 ```cpp
 class Singleton {

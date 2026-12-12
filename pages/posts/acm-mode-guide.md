@@ -18,18 +18,13 @@ description: "Practical C++ and Python I/O templates, fast input tricks, and bla
 
 [[toc]]
 
-## The Core Difference
-
-- **Manual I/O:** ACM mode requires reading from `stdin` and writing to `stdout`, instead of implementing a pre-defined function signature as on LeetCode.
-- **Multiple test cases in one run:** Expect `T` test cases (`for (int t = 0; t < T; t++)`) or read-until-EOF loops. **Always reset global state between test cases.**
+Unlike LeetCode's pre-defined function signatures, ACM mode expects you to read raw `stdin` and write formatted `stdout` yourself. A single run often packs `T` test cases or loops until EOF, so any global state must be reset before every case.
 
 ## C++ ACM Template & Tips
 
 ### Fast I/O & Headers
 
-- Always add `ios::sync_with_stdio(false); cin.tie(nullptr);` at the top of `main()`.
-- Use `'\n'` instead of `endl` (`endl` flushes the buffer every time and can cause TLE).
-- Try `<bits/stdc++.h>` first; if unavailable, fall back to standard headers:
+Start `main()` with `ios::sync_with_stdio(false); cin.tie(nullptr);` and print `'\n'` instead of `endl`, which flushes the buffer on every line and can trigger TLE. Try `<bits/stdc++.h>` first; if the compiler rejects it, fall back to the standard headers below:
 
 ```cpp
 #include <algorithm>
@@ -86,7 +81,9 @@ while (getline(ss, token, ','))
   nums.push_back(stoi(token));
 ```
 
-### `scanf` / `printf` (When Formatting Decimals)
+### `scanf` & `printf`
+
+For fixed decimal precision, `scanf` and `printf` are often cleaner than `<iomanip>`, though you should never mix them with `cin` / `cout` once `sync_with_stdio(false)` is enabled:
 
 ```cpp
 int n;
@@ -104,13 +101,9 @@ printf("String: %s\n", s.c_str());
 
 ## Python ACM Template & Tips
 
-### 1. Token Iterator (Recommended Default)
+### Token Iterator
 
-Reading the whole `stdin` once with `sys.stdin.read().split()` and wrapping it in an iterator is the closest equivalent to C++ `cin >> x`:
-
-- **Fast:** one C-level read call instead of thousands of `input()` calls.
-- **Format-proof:** ignores erratic blank lines, extra spaces, or numbers split across multiple lines.
-- Define tiny helpers (`next_int`, `next_str`) so reading input stays clean and readable.
+Reading the entire `stdin` in one call via `sys.stdin.read().split()` and wrapping it in an iterator with tiny `next_int` / `next_str` helpers is the closest match to C++ `cin >> x`. It issues a single C-level read instead of calling `input()` in a loop, and it shrugs off blank lines, extra spaces, or numbers wrapped across lines.
 
 ```python
 import sys
@@ -140,7 +133,7 @@ if __name__ == "__main__":
     main()
 ```
 
-For **read-until-EOF** problems (unknown number of test cases):
+For read-until-EOF problems with an unknown number of test cases, pair `next(it, None)` with the walrus operator:
 
 ```python
 it = iter(sys.stdin.read().split())
@@ -150,9 +143,9 @@ while (tok := next(it, None)) is not None:
     # process test case
 ```
 
-### 2. Line-Based & Delimiter Parsing (`sys.stdin.readline`)
+### Line-Based & Delimiter Parsing
 
-Use `sys.stdin.readline` instead of `.read().split()` when **line boundaries or spaces inside a line matter** (e.g., full sentences, CSV lines, or interactive problems):
+Switch to `sys.stdin.readline` whenever line boundaries or internal spaces carry meaning, such as full sentences, CSV lines, or interactive problems:
 
 ```python
 import sys
@@ -173,14 +166,9 @@ for raw in sys.stdin:
     # process line
 ```
 
-### Python Performance & Precision Gotchas
+A few small habits keep Python fast under tight time limits: raise `sys.setrecursionlimit(10**6)` before recursive DFS, collect output lines into `out = []` and flush once with `sys.stdout.write("\n".join(out) + "\n")`, keep hot loops inside `main()` so variable lookups stay local rather than global, and format decimals with `f"{val:.2f}"`.
 
-- **Recursion limit:** always set `sys.setrecursionlimit(10**6)` before recursive DFS on trees/graphs.
-- **Avoid `print()` inside hot loops:** append strings to `out = []`, then `sys.stdout.write("\n".join(out) + "\n")`.
-- **Keep code inside `main()`:** local variable lookup in Python is noticeably faster than module-level globals.
-- **Formatting decimals:** `f"{val:.2f}"`.
-
-## Debugging & Black-Box Testing Checklist
+## Debugging & Black-Box Testing
 
 Write debug logs to `stderr` (`cerr` in C++, `file=sys.stderr` in Python) behind a `DEBUG` flag so they never contaminate `stdout`:
 
@@ -198,12 +186,10 @@ def dbg(*args) -> None:
         print("[DEBUG]", *args, file=sys.stderr)
 ```
 
-### "Hidden Killers" Checklist (When Judge Hides Test Cases)
+When a judge hides failing test cases, run through this quick sanity check before submitting:
 
-1. **Integer overflow (C++):** switch `int` to `long long` for sums, products, and `accumulate(..., 0LL)`.
-2. **Global state not reset:** clear global arrays/graphs/maps between test cases.
-3. **Uninitialized variables / out-of-bounds indexing.**
-4. **Recursion depth (Python):** forgot `sys.setrecursionlimit(10**6)`.
-5. **Leftover newline (C++):** mixed `cin >>` and `getline` without `cin.ignore`.
-6. **Edge cases to test manually:** `n = 0`, `n = 1`, all elements equal, negative numbers, already sorted / reverse sorted, maximum constraints.
-7. **Stress testing (if time permits):** generate small random inputs and diff your fast solution against a brute-force solution.
+- In C++, use `long long` for sums, products, and `accumulate(..., 0LL)` to prevent 32-bit overflow.
+- Reset global arrays, adjacency lists, and maps before every test case, and double-check initialization and array bounds.
+- After `cin >>` in C++, clear the leftover newline with `cin.ignore` before calling `getline`; in Python, make sure `sys.setrecursionlimit(10**6)` is set for deep recursion.
+- Test edge cases by hand: `n = 0`, `n = 1`, all equal values, negative values, already sorted or reverse-sorted arrays, and maximum constraints.
+- If time permits, stress-test against a simple brute-force solution on small random inputs.

@@ -20,26 +20,23 @@ description: "C++ 与 Python CPU 并发编程速查：进程/线程/协程对比
 
 延伸阅读：GPU 侧的 SIMT 并行、共享内存与 CUDA Stream 见 [CUDA 基础语法与手撕算子速查](/posts/cuda-kernel-notes-zh)。
 
-## 进程 vs 线程 vs 协程
+## 进程、线程与协程
 
-| 模型                  | 内存空间                | 调度方式           | 切换开销 | 最适用场景                            |
-| --------------------- | ----------------------- | ------------------ | -------- | ------------------------------------- |
-| **进程（Process）**   | 彼此隔离（需 IPC 通信） | 操作系统内核抢占   | 高       | 纯 Python CPU 密集任务、故障隔离      |
-| **线程（Thread）**    | 共享堆、独立栈          | 操作系统内核抢占   | 中       | C++ CPU 密集计算、阻塞式 I/O          |
-| **协程（`asyncio`）** | 单线程共享堆            | 用户态事件循环协作 | 极低     | 高并发网络 I/O（HTTP、RPC、推理网关） |
+三种 CPU 并发模型的核心差别在于内存隔离与调度方式：
+
+| 模型              | 内存空间         | 调度方式           | 切换开销 | 最适用场景                       |
+| ----------------- | ---------------- | ------------------ | -------- | -------------------------------- |
+| 进程              | 彼此隔离，需 IPC | 操作系统内核抢占   | 高       | 纯 Python CPU 密集任务、故障隔离 |
+| 线程              | 共享堆、独立栈   | 操作系统内核抢占   | 中       | C++ CPU 密集计算、阻塞式 I/O     |
+| 协程（`asyncio`） | 单线程共享堆     | 用户态事件循环协作 | 极低     | 高并发网络 I/O、RPC 与推理网关   |
 
 ## Python 并发与 GIL
 
-### GIL 到底是什么
+在标准 CPython 中，**全局解释器锁（GIL）**是一把保护对象引用计数与解释器内部状态的互斥锁，它使同一进程内同一时刻最多只有一个线程在执行 Python 字节码。
 
-在标准 CPython 中，**全局解释器锁（GIL）**是一把保护对象引用计数与解释器内部状态的互斥锁。它导致同一进程内**同一时刻最多只有一个线程在执行 Python 字节码**。
+因此，纯 Python 的 CPU 密集型循环开多线程不仅无法利用多核，还会因锁竞争变慢，需要改用 `multiprocessing`、`ProcessPoolExecutor`，或把热点计算下沉到 C++、Cython、Rust。但 I/O 密集型任务不受此限：遇到网络或磁盘等阻塞系统调用时，CPython 会主动释放 GIL，所以 `threading` 与 `asyncio` 依然有效，高并发网络请求优先选 `asyncio`。
 
-### 工程实践规则
-
-- **I/O 密集型任务（`threading` / `asyncio`）**：依然有效，因为遇到网络 / 磁盘等阻塞系统调用时，CPython 会主动**释放 GIL**。高并发网络请求优先选 `asyncio`。
-- **纯 Python CPU 密集型任务**：开多线程不仅无法利用多核，还会因 GIL 竞争变慢。应使用 `multiprocessing` / `ProcessPoolExecutor`，或把热点计算下沉到 C++ / Cython / Rust。
-- **为什么 PyTorch / NumPy / vLLM 等 AI 框架依然用 Python 做外壳**：重计算都在 C++ / CUDA 扩展里执行，进入底层算子或异步发射 GPU Kernel 前会显式释放 GIL（`Py_BEGIN_ALLOW_THREADS`）。
-- **无 GIL 进展（PEP 703）**：Python 3.13+ 引入实验性的 `--disable-gil`（Free-Threaded）构建，用偏置引用计数和细粒度对象锁逐步移除 GIL。
+PyTorch、NumPy、vLLM 等 AI 框架仍用 Python 做外壳也是同一个道理——重计算都在 C++ 与 CUDA 扩展中执行，进入底层算子或异步发射 GPU Kernel 前会通过 `Py_BEGIN_ALLOW_THREADS` 显式释放 GIL。此外，Python 3.13 起开始提供实验性的 `--disable-gil` 无锁构建（PEP 703），通过偏置引用计数和细粒度对象锁逐步移除这一限制。
 
 ```python
 import asyncio
@@ -66,25 +63,22 @@ with ThreadPoolExecutor(max_workers=8) as pool:
 
 ## C++ 同步原语速查
 
-| 原语                         | 头文件                 | 使用场景                                                                       |
-| ---------------------------- | ---------------------- | ------------------------------------------------------------------------------ |
-| `std::mutex`                 | `<mutex>`              | 基础互斥锁（禁止手动 `.lock()` / `.unlock()`，务必用 RAII 封装）               |
-| `std::lock_guard<mutex>`     | `<mutex>`              | 最轻量的作用域锁，不可中途提前解锁                                             |
-| `std::unique_lock<mutex>`    | `<mutex>`              | 灵活锁，支持手动加解锁，配合 `condition_variable` 必用                         |
-| `std::scoped_lock`（C++17）  | `<mutex>`              | **同时锁多把互斥锁**且保证不死锁                                               |
-| `std::shared_mutex`（C++17） | `<shared_mutex>`       | 读写锁：多读并发（`shared_lock`）、单写独占（`unique_lock`）                   |
-| `std::condition_variable`    | `<condition_variable>` | 等待条件满足再唤醒（生产者-消费者、线程池）                                    |
-| `std::atomic<T>`             | `<atomic>`             | 无锁计数器、标志位（常用内存序 `relaxed` / `acquire` / `release` / `seq_cst`） |
-| `std::call_once`             | `<mutex>`              | 多线程安全的一次性初始化                                                       |
+| 原语                      | 头文件                 | 使用场景                                                               |
+| ------------------------- | ---------------------- | ---------------------------------------------------------------------- |
+| `std::mutex`              | `<mutex>`              | 基础互斥锁，务必用 RAII 封装而非手动 `.lock()` / `.unlock()`           |
+| `std::lock_guard<mutex>`  | `<mutex>`              | 最轻量的作用域锁，不可中途提前解锁                                     |
+| `std::unique_lock<mutex>` | `<mutex>`              | 灵活作用域锁，支持手动加解锁，配合 `condition_variable` 必用           |
+| `std::scoped_lock`        | `<mutex>`              | C++17 起支持同时锁多把互斥锁且保证不死锁                               |
+| `std::shared_mutex`       | `<shared_mutex>`       | C++17 读写锁，多读用 `shared_lock` 并发，单写用 `unique_lock` 独占     |
+| `std::condition_variable` | `<condition_variable>` | 等待条件满足再唤醒，常用于生产者-消费者与线程池                        |
+| `std::atomic<T>`          | `<atomic>`             | 无锁计数器与标志位，可选 `relaxed` / `acquire` / `release` / `seq_cst` |
+| `std::call_once`          | `<mutex>`              | 多线程安全的一次性初始化                                               |
 
-### 两个经典避坑点
-
-1. **死锁（Coffman 四条件）**：互斥、占有且等待、不可剥夺、循环等待。工程上靠**统一加锁顺序**或直接用 `std::scoped_lock lk(m1, m2);` 打破循环等待。
-2. **条件变量的虚假唤醒（Spurious Wakeup）**：永远不要裸写 `cv.wait(lk)`，必须传谓词 `cv.wait(lk, [&] { return ready; });`。
+写锁代码时最容易踩中两个坑。一是**死锁**——当互斥、占有且等待、不可剥夺与循环等待四个条件同时成立时线程会永久卡住，工程上靠统一加锁顺序或直接使用 `std::scoped_lock lk(m1, m2);` 打破循环等待。二是条件变量的**虚假唤醒**，永远不要裸写 `cv.wait(lk)`，必须传入谓词 `cv.wait(lk, [&] { return ready; });`，让醒来后的线程再次确认条件成立。
 
 ## 面试高频手撕模板
 
-### 1. 有界阻塞队列（生产者-消费者）
+### 有界阻塞队列
 
 ```cpp
 #include <condition_variable>
@@ -148,7 +142,7 @@ class BlockingQueue:
             return item
 ```
 
-### 2. 极简 C++ 线程池
+### 极简 C++ 线程池
 
 ```cpp
 #include <condition_variable>
@@ -203,7 +197,7 @@ public:
 };
 ```
 
-### 3. 线程安全单例（C++11 Magic Statics）
+### 线程安全单例
 
 ```cpp
 class Singleton {

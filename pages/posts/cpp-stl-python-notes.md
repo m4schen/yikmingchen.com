@@ -39,24 +39,20 @@ Most live in `<algorithm>`, while `accumulate` and `iota` live in `<numeric>`.
 
 ### `vector`
 
-- Contiguous memory, best cache locality, default go-to sequence container.
-- Best container for binary search (`lower_bound` / `upper_bound`).
-- Deduplication idiom:
+Contiguous memory gives `vector` the best cache locality of any sequence container, making it the default choice and the best fit for `lower_bound` / `upper_bound`. Standard sort-and-deduplicate idiom:
 
 ```cpp
 sort(v.begin(), v.end());
 v.erase(unique(v.begin(), v.end()), v.end());
 ```
 
-### `set` / `map`
+### `set` & `map`
 
-- Implemented as a Red-Black Tree (balanced BST), always sorted.
-- No random access (bidirectional iterators only).
-- **Pitfall:** Always call the **member function** `s.lower_bound(x)` ($O(\log n)$ via tree traversal), **never** `std::lower_bound(s.begin(), s.end(), x)` (which degrades to $O(n)$ because `std::advance` walks a bidirectional iterator step by step).
+Both are backed by a Red-Black Tree, so elements stay sorted and iterators are bidirectional rather than random-access. Always call the member function `s.lower_bound(x)` ($O(\log n)$ tree walk) instead of `std::lower_bound(s.begin(), s.end(), x)`, which degrades to $O(n)$ because `std::advance` steps through a bidirectional iterator one node at a time.
 
-### `unordered_map` / `unordered_set`
+### `unordered_map` & `unordered_set`
 
-- Implemented as a hash table (bucket array + separate chaining):
+Both are hash tables implemented as a bucket array with separate chaining:
 
 ```text
 bucket array (vector)
@@ -64,9 +60,7 @@ bucket array (vector)
 linked nodes (separate chaining)
 ```
 
-- $O(1)$ average, $O(n)$ worst-case under hash collisions (hackable in contests without a custom hash).
-- Forward iterator only (no `operator--`; rehashing invalidates iterators).
-- Custom key (e.g., `pair<int, int>`) requires a hash functor:
+Lookups are $O(1)$ on average and $O(n)$ under heavy collisions; iterators are forward-only and are invalidated on rehash. Custom keys such as `pair<int, int>` need a hash functor:
 
 ```cpp
 struct PairHash {
@@ -80,8 +74,7 @@ unordered_map<pair<int, int>, int, PairHash> mp;
 
 ### `priority_queue`
 
-- Implemented as a binary heap over `vector` by default (`sift up` / `sift down`).
-- **Comparator gotcha:** `priority_queue`'s comparator is the **opposite** of `std::sort`. `cmp(a, b) == true` means `a` has _lower_ priority than `b` (`b` sits closer to `top()`).
+Backed by a binary heap over `vector` by default. Note that its comparator direction is the **opposite** of `std::sort`: `cmp(a, b) == true` means `a` has lower priority than `b`, placing `b` closer to `top()`.
 
 ```cpp
 // Min-heap of ints
@@ -124,11 +117,9 @@ sort(v.begin(), v.end());
 sort(v.begin(), v.end(), greater<int>());
 ```
 
-- Implemented as **Introsort** (QuickSort + HeapSort fallback when recursion depth exceeds $2\lfloor\log_2 n\rfloor$ + InsertionSort for small partitions).
-- **Time:** $O(n \log n)$ average **and worst-case** (HeapSort fallback prevents QuickSort's $O(n^2)$ worst-case).
-- **Space:** $O(\log n)$ stack space. Not stable (use `stable_sort` if relative order of equal elements matters).
+`std::sort` uses **Introsort** — QuickSort with a HeapSort fallback whenever recursion depth exceeds $2\lfloor\log_2 n\rfloor$, plus InsertionSort on small partitions. That guarantees $O(n \log n)$ time both on average and in the worst case with $O(\log n)$ stack space, though it is not stable (use `stable_sort` when equal elements must keep their order).
 
-For reference, raw Lomuto QuickSort below is $O(n \log n)$ average, $O(n^2)$ worst-case without randomized pivot or HeapSort fallback:
+For contrast, raw Lomuto QuickSort without a randomized pivot or HeapSort fallback degrades to $O(n^2)$ on adversarial inputs:
 
 ```cpp
 void quickSort(vector<int>& a, int l, int r) {
@@ -156,10 +147,7 @@ void quickSort(vector<int>& a, int l, int r) {
 next_permutation(v.begin(), v.end());
 ```
 
-Find rightmost ascent pivot, swap with smallest element greater than pivot on its right, reverse suffix.
-
-- **Time:** $O(n)$ worst-case, $O(1)$ amortized across all permutations
-- **Space:** $O(1)$
+Find the rightmost ascent pivot, swap it with the smallest greater element on its right, and reverse the suffix. Worst-case time is $O(n)$, amortized $O(1)$ across all permutations, with $O(1)$ space.
 
 ```cpp
 bool myNextPermutation(vector<int>& a) {
@@ -191,10 +179,7 @@ auto it2 = upper_bound(v.begin(), v.end(), target); // first > target
 bool ok = binary_search(v.begin(), v.end(), target);
 ```
 
-- **Time:** $O(\log n)$ on random-access containers
-- **Space:** $O(1)$
-
-Manual open-interval `(l, r)` implementation:
+Time is $O(\log n)$ on random-access containers and space is $O(1)$. Manual open-interval `(l, r)` version:
 
 ```cpp
 // First index i such that a[i] >= target (returns n if none)
@@ -216,63 +201,40 @@ bool myBinarySearch(const vector<int>& a, int target) {
 }
 ```
 
-### `reverse`
+### `reverse` / `find` / `count` / `max_element` / `accumulate`
+
+All linear scans in $O(n)$ time and $O(1)$ space:
 
 ```cpp
 reverse(v.begin(), v.end());
-```
-
-- **Time:** $O(n)$, **Space:** $O(1)$
-
-```cpp
-void myReverse(vector<int>& a) {
-  int l = 0, r = (int)a.size() - 1;
-  while (l < r)
-    swap(a[l++], a[r--]);
-}
-```
-
-### `find` / `count` / `max_element` / `min_element`
-
-All linear scans: **Time:** $O(n)$, **Space:** $O(1)$.
-
-```cpp
 auto it = find(v.begin(), v.end(), target);
 int c = count(v.begin(), v.end(), target);
 auto mx = max_element(v.begin(), v.end());
 auto mn = min_element(v.begin(), v.end());
-```
 
-### `accumulate`
-
-```cpp
-#include <numeric>
-
-// Pitfall: always pass 0LL for large sums; passing 0 accumulates in 32-bit int and overflows!
+// Pitfall: pass 0LL for large sums; passing 0 accumulates in 32-bit int and overflows
 long long sum = accumulate(v.begin(), v.end(), 0LL);
 ```
-
-- **Time:** $O(n)$, **Space:** $O(1)$
 
 ## Python Standard Library Equivalents
 
 ### Container Mapping
 
-| C++ STL             | Python Equivalent                  | Complexity                             | Key Differences & Gotchas                                                                                 |
-| ------------------- | ---------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `vector`            | `list`                             | $O(1)$ index & `append`/`pop()`        | `pop(0)` / `insert(0, x)` is $O(n)$; slicing `a[l:r]` copies in $O(r-l)$                                  |
-| `deque` / `queue`   | `collections.deque`                | $O(1)$ both ends                       | Use `append`/`popleft` for BFS queues; indexing middle is $O(n)$                                          |
-| `stack`             | `list`                             | $O(1)$ `append`/`pop()`                | Just use a plain `list`                                                                                   |
-| `priority_queue`    | `heapq` (on `list`)                | $O(\log n)$ push/pop, $O(n)$ `heapify` | **Min-heap by default**; negate values for max-heap                                                       |
-| `unordered_map`     | `dict` / `defaultdict` / `Counter` | $O(1)$ avg                             | Preserves insertion order (Python 3.7+); `defaultdict(list)` avoids key checks                            |
-| `unordered_set`     | `set`                              | $O(1)$ avg                             | Elements must be hashable (use `tuple`, not `list`)                                                       |
-| `map` / `set` (BST) | _No stdlib BST_                    | —                                      | Use `sortedcontainers.SortedList` if available (LeetCode has it!), else `bisect` or lazy-deletion `heapq` |
+| C++ STL             | Python Equivalent                  | Complexity                             | Key Differences & Gotchas                                                                                |
+| ------------------- | ---------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `vector`            | `list`                             | $O(1)$ index & `append`/`pop()`        | `pop(0)` / `insert(0, x)` is $O(n)$; slicing `a[l:r]` copies in $O(r-l)$                                 |
+| `deque` / `queue`   | `collections.deque`                | $O(1)$ both ends                       | Use `append`/`popleft` for BFS queues; indexing middle is $O(n)$                                         |
+| `stack`             | `list`                             | $O(1)$ `append`/`pop()`                | Just use a plain `list`                                                                                  |
+| `priority_queue`    | `heapq` (on `list`)                | $O(\log n)$ push/pop, $O(n)$ `heapify` | Min-heap by default; negate values for a max-heap                                                        |
+| `unordered_map`     | `dict` / `defaultdict` / `Counter` | $O(1)$ avg                             | Preserves insertion order (Python 3.7+); `defaultdict(list)` avoids key checks                           |
+| `unordered_set`     | `set`                              | $O(1)$ avg                             | Elements must be hashable (use `tuple`, not `list`)                                                      |
+| `map` / `set` (BST) | _No stdlib BST_                    | —                                      | Use `sortedcontainers.SortedList` if available (LeetCode has it), else `bisect` or lazy-deletion `heapq` |
 
 ### Algorithm Mapping
 
 | C++ STL                       | Python Equivalent                             | Notes                                                                               |
 | ----------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `sort(v.begin(), v.end())`    | `a.sort()` / `sorted(a)`                      | **Timsort**: stable, $O(n \log n)$ worst-case, $O(n)$ space                         |
+| `sort(v.begin(), v.end())`    | `a.sort()` / `sorted(a)`                      | Timsort: stable, $O(n \log n)$ worst-case, $O(n)$ space                             |
 | Custom comparator             | `key=lambda x: ...` or `functools.cmp_to_key` | Prefer `key=` (much faster than `cmp_to_key`)                                       |
 | `lower_bound`                 | `bisect.bisect_left(a, x)`                    | Returns index of first `>= x`                                                       |
 | `upper_bound`                 | `bisect.bisect_right(a, x)`                   | Returns index of first `> x`                                                        |

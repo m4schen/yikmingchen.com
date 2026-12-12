@@ -68,13 +68,13 @@ test('the margin TOC shows only where the page has [[toc]], on wide screens', as
   await expect(page.locator('.table-of-contents')).toBeHidden()
 
   await page.setViewportSize({ width: 1440, height: 900 })
-  await visit(page, '/posts/jia-ju-he-zhu-fang-de-ge-ren-pian-hao-zh') // no [[toc]]
+  await visit(page, '/posts/before-i-had-time-to-miss-writing-code-zh') // no [[toc]]
   await expect(page.locator('.table-of-contents')).toHaveCount(0)
 })
 
 test('wide tables scroll instead of being cut off on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await visit(page, '/posts/cpp-stl-notes')
+  await visit(page, '/posts/cpp-stl-python-notes')
   const table = page.locator('.prose table').first()
   const { scrollable, fits } = await table.evaluate(t => ({
     scrollable: t.scrollWidth > t.clientWidth && getComputedStyle(t).overflowX === 'auto',
@@ -85,13 +85,13 @@ test('wide tables scroll instead of being cut off on a phone', async ({ page }) 
 })
 
 test('LaTeX renders with KaTeX, and only math pages load its stylesheet', async ({ page }) => {
-  await visit(page, '/posts/cpp-stl-notes') // uses $O(n \log n)$
+  await visit(page, '/posts/cpp-stl-python-notes') // uses $O(n \log n)$
   const math = page.locator('.katex').first()
   await expect(math).toBeVisible()
   await expect(page.getByText(/\$O\(/)).toHaveCount(0) // no raw, unrendered LaTeX
   await expect.poll(() => math.locator('.mord').first().evaluate(el => getComputedStyle(el).fontFamily)).toContain('KaTeX')
 
-  await visit(page, '/posts/cpp-acm-mod') // no math
+  await visit(page, '/posts/acm-mode-guide') // no math
   const katexCss = await page.evaluate(() => Array.from(document.styleSheets).some(s => Array.from(s.cssRules).some(r => r.cssText.includes('KaTeX_Main'))))
   expect(katexCss).toBe(false)
 })
@@ -125,8 +125,8 @@ test('technical only filter hides non-technical posts and persists', async ({ pa
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
   await expect(items).not.toHaveCount(all)
-  await expect(page.locator('a.item[href="/posts/before-i-had-time-to-miss-writing-code-zh"]')).toBeVisible()
-  await expect(page.locator('a.item[href="/posts/ming-tian-jian-jia-ran-xiao-jie-zh"]')).toHaveCount(0)
+  await expect(page.locator('a.item[href="/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh"]')).toBeVisible()
+  await expect(page.locator('a.item[href="/posts/before-i-had-time-to-miss-writing-code-zh"]')).toHaveCount(0)
   await page.reload()
   await expect(page.getByRole('button', { name: 'Technical Only' })).toHaveAttribute('aria-pressed', 'true')
 })
@@ -221,9 +221,8 @@ test('cross-platform icons, web manifest, CJK bold, and back-to-top button work'
     expect(res.status(), asset).toBe(200)
   }
 
-  // CJK punctuation directly followed by CJK text inside **...** must render as <strong>
-  await visit(page, '/posts/cong-asoul-kan-qu-zhong-xing-hua-de-tao-lun-fen-wei-zh')
-  await expect(page.locator('.prose strong', { hasText: '强身份认同会使社区趋于中心化' })).toBeVisible()
+  await visit(page, '/posts/cuda-kernel-notes-zh')
+  await expect(page.locator('.prose strong', { hasText: 'SIMT（单指令多线程）' })).toBeVisible()
 
   await page.evaluate(() => window.scrollTo(0, 800))
   const backToTop = page.getByRole('button', { name: 'Scroll to top' })

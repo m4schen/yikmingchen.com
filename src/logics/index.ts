@@ -4,6 +4,7 @@ export const isDark = useDark()
 export const englishOnly = useLocalStorage('yikmingchen-english-only', false)
 export const technicalOnly = useLocalStorage('yikmingchen-technical-only', false)
 export const galleryView = useLocalStorage<'cover' | 'contain'>('yikmingchen-gallery-view', 'cover')
+export const hasMarginToc = ref(false)
 
 /**
  * Credit to [@hooray](https://github.com/hooray)
@@ -53,9 +54,19 @@ export function toggleDark(event: MouseEvent) {
     })
 }
 
+function parseCalendarDate(d: string | Date) {
+  const iso = d instanceof Date ? d.toISOString() : String(d)
+  const m = iso.match(/^(\d{4}-\d{2}-\d{2})/)
+  return dayjs(m ? m[1] : d)
+}
+
 export function formatDate(d: string | Date, onlyDate = true) {
-  const date = dayjs(d)
+  const date = parseCalendarDate(d)
   if (onlyDate || date.year() === dayjs().year())
     return date.format('MMM D')
   return date.format('MMM D, YYYY')
+}
+
+export function formatYearMonth(d: string | Date) {
+  return parseCalendarDate(d).format('YYYY-MM')
 }

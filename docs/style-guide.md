@@ -66,7 +66,7 @@ SC / Source Han Serif SC / Microsoft YaHei).
 
 ## Links, images & motion
 
-- **Inline links:** inherit prose weight, 1.5px `--link-underline` (`offset: 4px`),
+- **Inline links:** inherit prose weight, 1.5px `--link-underline` (`offset: 3px`),
   solid `--link-accent` on hover. Opt out on tabs/buttons with `no-underline!`.
 - **Standalone action links & external tools:** no third-party iframes, rounded pill
   buttons, or shadowed cards. Elevate a primary external action (such as
@@ -94,8 +94,12 @@ SC / Source Han Serif SC / Microsoft YaHei).
   emoji in titles or UI.
 - **English titles:** Title Case for page/post titles; sentence case for headings inside
   a post.
-- **Reference sections:** always use `## References` at the end of a post or note, in
-  both English and Chinese posts (never `## Reference` or localized variants).
+- **Reference sections & citations:** prefer natural inline links in prose (use numbered
+  `[1]` inline refs only in dense technical derivations citing the same source
+  repeatedly). Always end with `## References` (both EN and ZH), formatted as
+  `Author(s). [Title](URL). Venue or arXiv, Year.`. Add `cite: <short-en-key>` (or `true`)
+  in frontmatter on technical deep dives to render a collapsible citation block in the
+  footer; omit on personal essays.
 - **Chinese:** full-width punctuation (`，。：；！？「」（）`), space between Chinese
   and Latin/digits, no space next to full-width punctuation (enforced by `lint:style`).
 - **Multilingual pages:** core standalone prose pages (such as `/` and `/coffee`, or

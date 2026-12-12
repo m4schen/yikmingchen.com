@@ -1,11 +1,12 @@
 ---
 title: 我们到底需要多少张显卡？
-date: '2026-12-04T00:00:00Z'
+date: 2026-12-04
 type: blog
 lang: zh
-tech: true
+tags: [infra, ai]
+cite: gpu
 duration: 15min
-description: 面试常被问「上线这个模型要几张卡」。这篇记录我从显存、单步耗时、延迟与吞吐到余量估算的思路，并以 LLaMA-3 70B 在 H100 上的部署为例浅算一遍。
+description: "从显存、延迟与吞吐约束反推推理集群卡数，以 H100 部署 LLaMA-3 70B 为例。"
 ---
 
 [[toc]]

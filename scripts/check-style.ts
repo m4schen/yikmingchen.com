@@ -24,7 +24,6 @@ const ART_ALLOWED = new Set([
   'pages/index.md',
   'pages/index-zh.md',
   'pages/posts/index.md',
-  'pages/notes.md',
 ])
 
 const HUE = 'red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose'

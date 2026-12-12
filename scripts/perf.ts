@@ -34,7 +34,7 @@ const blockThirdParty = args.includes('--block-third-party')
 const paths = args.filter(a => !a.startsWith('--'))
 const targets = paths.length
   ? paths
-  : ['/photos', '/posts', '/projects', '/', '/posts/leetcode-array-search-sort']
+  : ['/photos', '/posts', '/projects', '/', '/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh']
 
 const PORT = 4174
 const server = await startServer({ port: PORT })

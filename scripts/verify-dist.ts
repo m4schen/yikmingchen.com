@@ -58,9 +58,8 @@ for (const arg of onlyArgs) {
   }
 }
 if (scoped) {
-  // Post edits also affect the blog/notes index lists
+  // Post edits also affect the blog index list
   scopedRoutes.add('/posts')
-  scopedRoutes.add('/notes')
 }
 
 // Budgets sit ~15% above the current size, so regressions fail loudly.
@@ -68,9 +67,9 @@ if (scoped) {
 const BUDGET = {
   entryJsGzip: 70_000, // app-*.js, loaded on every page (60 kB today)
   libraryChunkJs: 50_000, // any lazy chunk that isn't a page (<10 kB today; pixi.js alone was 200 kB)
-  pageChunkJs: 400_000, // a page's own chunk, which grows with its content (posts/leetcode-array-search-sort: ~178 kB)
+  pageChunkJs: 400_000, // a page's own chunk, which grows with its content (posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh)
   css: 92_000, // app-*.css, loaded on every page (79 kB today)
-  html: 160_000, // largest page (posts/leetcode-array-search-sort: ~155 kB)
+  html: 160_000, // largest page (posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh: ~98 kB)
   image: 500_000, // any image; `pnpm organize-photos` produces ~150 kB photos
 }
 

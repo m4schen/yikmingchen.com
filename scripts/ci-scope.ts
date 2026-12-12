@@ -38,9 +38,9 @@ const existing = all.filter(f => existsSync(f))
 const lintFiles = existing.filter(f => !POST_GENERATED.test(f) && /\.(?:md|ts|js|vue|css|json|ya?ml)$/.test(f))
 const styleFiles = existing.filter(f => /^(?:pages\/.+\.md|src\/.+\.(?:vue|css|ts)|index\.html)$/.test(f))
 const verifyTargets = existing.filter(f => POST_ASSET.test(f))
-// If a post was deleted (no existing post files left), still verify index pages + feed
+// If a post was deleted (no existing post files left), still verify index page + feed
 const verifyArgs = scope === 'posts'
-  ? (verifyTargets.length ? verifyTargets : ['/posts', '/notes'])
+  ? (verifyTargets.length ? verifyTargets : ['/posts'])
   : []
 
 const lines = [

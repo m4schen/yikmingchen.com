@@ -1,8 +1,9 @@
 ---
 title: Why Am I Blogging Again?
-date: 2026-11-03T00:00:00Z
+date: 2026-11-03
 type: blog
 lang: en
+tags: [ai]
 duration: 3min
 description: "I couldn't finish an email without AI anymore. So I'm writing again, to get my own words back."
 ---

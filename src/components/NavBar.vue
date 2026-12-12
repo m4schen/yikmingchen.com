@@ -80,7 +80,7 @@ const ringDashOffset = computed(() => RING_CIRC * (1 - scrollProgress.value))
         <a href="https://github.com/m4schen" target="_blank" title="GitHub" class="lt-md:hidden">
           <div i-uil-github-alt />
         </a>
-        <a href="/feed.xml" target="_blank" title="RSS" class="lt-md:hidden">
+        <a href="/feed.xml" target="_blank" title="RSS">
           <div i-ri-rss-line />
         </a>
         <ToggleTheme />

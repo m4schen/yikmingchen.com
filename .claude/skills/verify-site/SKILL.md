@@ -11,7 +11,7 @@ own reasoning and a dev-server glance don't count.
 ## 1. Run the gate
 
 ```sh
-pnpm check   # lint -> build -> typecheck -> verify -> test:e2e (same as CI)
+pnpm check   # lint -> lint:style -> build -> typecheck -> verify -> test:e2e (same as CI)
 ```
 
 When iterating, run only the failing stage. `typecheck`, `verify` and `test:e2e` all

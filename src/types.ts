@@ -5,6 +5,7 @@ export interface Post {
   date: string
   lang?: string
   tech?: boolean
+  tags?: string[]
   desc?: string
   platform?: string
   duration?: string

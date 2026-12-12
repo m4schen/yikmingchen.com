@@ -74,8 +74,8 @@ test('the margin TOC shows only where the page has [[toc]], on wide screens', as
 
 test('wide tables scroll instead of being cut off on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await visit(page, '/posts/cpp-stl-python-notes')
-  const table = page.locator('.prose table').first()
+  await visit(page, '/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh')
+  const table = page.locator('.prose table').nth(1)
   const { scrollable, fits } = await table.evaluate(t => ({
     scrollable: t.scrollWidth > t.clientWidth && getComputedStyle(t).overflowX === 'auto',
     fits: t.getBoundingClientRect().right <= window.innerWidth,
@@ -85,13 +85,13 @@ test('wide tables scroll instead of being cut off on a phone', async ({ page }) 
 })
 
 test('LaTeX renders with KaTeX, and only math pages load its stylesheet', async ({ page }) => {
-  await visit(page, '/posts/cpp-stl-python-notes') // uses $O(n \log n)$
+  await visit(page, '/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh')
   const math = page.locator('.katex').first()
   await expect(math).toBeVisible()
-  await expect(page.getByText(/\$O\(/)).toHaveCount(0) // no raw, unrendered LaTeX
+  await expect(page.getByText(/\$P =/)).toHaveCount(0) // no raw, unrendered LaTeX
   await expect.poll(() => math.locator('.mord').first().evaluate(el => getComputedStyle(el).fontFamily)).toContain('KaTeX')
 
-  await visit(page, '/posts/acm-mode-guide') // no math
+  await visit(page, '/posts/why-am-i-blogging-again') // no math
   const katexCss = await page.evaluate(() => Array.from(document.styleSheets).some(s => Array.from(s.cssRules).some(r => r.cssText.includes('KaTeX_Main'))))
   expect(katexCss).toBe(false)
 })
@@ -117,18 +117,19 @@ test('nav bar reaches the blog and a post', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test('technical only filter hides non-technical posts and persists', async ({ page }) => {
+test('tag filter narrows posts by #tag and persists in URL query', async ({ page }) => {
   await visit(page, '/posts')
   const items = page.locator('a.item')
   const all = await items.count()
-  const toggle = page.getByRole('button', { name: 'Technical Only' })
-  await toggle.click()
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  const tagBtn = page.locator('.tag-bar button', { hasText: '#infra' })
+  await tagBtn.click()
+  await expect(page).toHaveURL(/\?tag=infra/)
+  await expect(tagBtn).toHaveAttribute('aria-pressed', 'true')
   await expect(items).not.toHaveCount(all)
   await expect(page.locator('a.item[href="/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh"]')).toBeVisible()
   await expect(page.locator('a.item[href="/posts/before-i-had-time-to-miss-writing-code-zh"]')).toHaveCount(0)
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Technical Only' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.tag-bar button', { hasText: '#infra' })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('theme toggle switches dark mode and persists', async ({ page }) => {
@@ -204,7 +205,7 @@ test('mobile and foldable viewports have zero horizontal page overflow and clean
   ]
   for (const vp of viewports) {
     await page.setViewportSize(vp)
-    for (const route of ['/', '/notes', '/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh']) {
+    for (const route of ['/', '/posts', '/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh']) {
       await visit(page, route)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
       expect(overflow, `${route} at ${vp.width}x${vp.height}`).toBe(false)
@@ -222,8 +223,8 @@ test('cross-platform icons, web manifest, CJK bold, and back-to-top button work'
   }
 
   await page.setViewportSize({ width: 1440, height: 900 })
-  await visit(page, '/posts/cuda-kernel-notes-zh')
-  await expect(page.locator('.prose strong', { hasText: 'SIMT（单指令多线程）' })).toBeVisible()
+  await visit(page, '/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh')
+  await expect(page.locator('.prose strong', { hasText: '如果我们要上线[这个模型]，到底需要多少张显卡？' })).toBeVisible()
 
   // With margin TOC visible on wide screens, scrollspy highlights the active section and back-to-top stays hidden
   await page.evaluate(() => window.scrollTo(0, 1400))

@@ -1,9 +1,10 @@
 ---
 title: "我还没来得及怀念手写代码"
-date: 2026-10-17T00:00:00Z
+date: 2026-10-17
 lang: zh
+tags: [ai]
 duration: 5min
-description: "在 Agent 逐渐成为主要代码编写者的时代，一个 Junior Engineer 对编程、工程 Taste 的思考。"
+description: "在 Agent 逐渐成为主要代码编写者的时代，一个 Junior Engineer 对编程和工程 Taste 的思考。"
 ---
 
 近日读到两篇文章，intlsy 的[《我不得不把才华埋葬在昨天》](https://mp.weixin.qq.com/s/zk0KxuLzhmMJ4LPYW_OHMA)和 Obie Fernandez 的 [You're Already a Meat Proxy](https://x.com/obie/status/2101779116056088732)，私以为非常值得分享，也聊聊自己当下的一些浅见。我能理解将越来越多的工作交给 agent 后，失去亲手完成某件事的乐趣所带来的遗憾。AI 给软件工程带来的变化可能是这二十年来最大的。

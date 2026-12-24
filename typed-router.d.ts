@@ -114,6 +114,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/posts/jia-su-shen-yu-yu-da-shui-zh': RouteRecordInfo<
+      '/posts/jia-su-shen-yu-yu-da-shui-zh',
+      '/posts/jia-su-shen-yu-yu-da-shui-zh',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/posts/ming-tian-jian-jia-ran-xiao-jie-zh': RouteRecordInfo<
       '/posts/ming-tian-jian-jia-ran-xiao-jie-zh',
       '/posts/ming-tian-jian-jia-ran-xiao-jie-zh',
@@ -251,6 +258,12 @@ declare module 'vue-router/auto-routes' {
     'pages/posts/cong-asoul-kan-qu-zhong-xing-hua-de-tao-lun-fen-wei-zh.md': {
       routes:
         | '/posts/cong-asoul-kan-qu-zhong-xing-hua-de-tao-lun-fen-wei-zh'
+      views:
+        | never
+    }
+    'pages/posts/jia-su-shen-yu-yu-da-shui-zh.md': {
+      routes:
+        | '/posts/jia-su-shen-yu-yu-da-shui-zh'
       views:
         | never
     }

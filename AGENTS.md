@@ -55,6 +55,7 @@ type: blog
 lang: en # zh for Chinese; paired <slug>.md + <slug>-zh.md collapse to one row on /posts
 tags: [infra, ai] # optional: drives top #tag filter bar on /posts
 cite: gpu # optional: adds collapsible citation + BibTeX (pass a short English key, or true)
+errata: true # optional: adds a pre-filled GitHub Issue errata link in the footer
 duration: 5min
 description: One crisp line stating the thesis or concrete takeaway (no meta-framing).
 draft: true # optional: dev-only, never deployed (still public on GitHub)

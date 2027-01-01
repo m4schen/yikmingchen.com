@@ -238,3 +238,60 @@ test('cross-platform icons, web manifest, CJK bold, and back-to-top button work'
   await page.evaluate(() => window.scrollTo(0, 800))
   await expect(backToTop).toHaveClass(/back-to-top-visible/)
 })
+
+test('opt-in errata link and hairline cite block behave cleanly across posts', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await visit(page, '/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh')
+
+  const errataLink = page.getByRole('link', { name: 'open a GitHub issue' })
+  await expect(errataLink).toBeVisible()
+  const href = await errataLink.getAttribute('href')
+  expect(href).toBeTruthy()
+  const url = new URL(href!)
+  expect(`${url.origin}${url.pathname}`).toBe('https://github.com/m4schen/yikmingchen.com/issues/new')
+  // Do not pass `labels=` in the URL query: GitHub returns 404 for readers without label permission
+  expect(url.searchParams.has('labels')).toBe(false)
+  expect(url.searchParams.get('title')).toBe('[Errata] 我们到底需要多少张显卡？')
+  expect(url.searchParams.get('body')).toContain('https://yikmingchen.com/posts/wo-men-dao-di-xu-yao-duo-shao-zhang-xian-ka-zh')
+
+  // Collapsed footer prompt lines share uniform vertical rhythm
+  const summary = page.locator('summary.cite-summary')
+  const [citeBox, errataBox, shareBox, cdBox] = await Promise.all([
+    summary.getByText('cite this post').boundingBox(),
+    errataLink.boundingBox(),
+    page.getByRole('link', { name: 'Bluesky' }).boundingBox(),
+    page.getByRole('link', { name: 'cd ..' }).boundingBox(),
+  ])
+  expect(citeBox && errataBox && shareBox && cdBox).toBeTruthy()
+  const gap1 = Math.round(errataBox!.y - citeBox!.y)
+  const gap2 = Math.round(shareBox!.y - errataBox!.y)
+  const gap3 = Math.round(cdBox!.y - shareBox!.y)
+  expect(Math.abs(gap1 - gap2)).toBeLessThanOrEqual(2)
+  expect(Math.abs(gap2 - gap3)).toBeLessThanOrEqual(2)
+
+  // Expanded cite block uses top/bottom hairlines with no card fill or side borders, and scrollable BibTeX
+  await summary.click()
+  const citePanel = page.locator('.cite-box')
+  await expect(citePanel).toBeVisible()
+  const panelStyle = await citePanel.evaluate((el) => {
+    const cs = getComputedStyle(el)
+    return {
+      bg: cs.backgroundColor,
+      borderTop: cs.borderTopWidth,
+      borderBottom: cs.borderBottomWidth,
+      borderLeft: cs.borderLeftWidth,
+      borderRight: cs.borderRightWidth,
+    }
+  })
+  expect(panelStyle.bg).toBe('rgba(0, 0, 0, 0)')
+  expect(panelStyle.borderTop).toBe('1px')
+  expect(panelStyle.borderBottom).toBe('1px')
+  expect(panelStyle.borderLeft).toBe('0px')
+  expect(panelStyle.borderRight).toBe('0px')
+
+  const citeCodeOverflow = await page.locator('.cite-code').evaluate(el => getComputedStyle(el).overflowX)
+  expect(citeCodeOverflow).toBe('auto')
+
+  await visit(page, '/posts/why-am-i-blogging-again')
+  await expect(page.getByRole('link', { name: 'open a GitHub issue' })).toHaveCount(0)
+})

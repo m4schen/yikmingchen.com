@@ -13,6 +13,7 @@ const route = useRoute()
 const content = ref<HTMLDivElement>()
 
 const _base = 'https://yikmingchen.com'
+const _repo = 'https://github.com/m4schen/yikmingchen.com'
 const postUrl = computed(() => `${_base}${route.path}`)
 const postTitle = computed(() => String(frontmatter.display ?? frontmatter.title ?? ''))
 const shareText = computed(() => `Reading ${postUrl.value}\n\nI think...`)
@@ -20,6 +21,20 @@ const blueskyUrl = computed(() => `https://bsky.app/intent/compose?text=${encode
 const tweetUrl = computed(() => `https://x.com/intent/post?text=${encodeURIComponent(shareText.value)}`)
 const hnUrl = computed(() => `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(postUrl.value)}&t=${encodeURIComponent(postTitle.value)}`)
 const linkedinUrl = computed(() => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(postUrl.value)}`)
+const errataUrl = computed(() => {
+  if (frontmatter.errata !== true)
+    return ''
+  const params = new URLSearchParams({
+    title: `[Errata] ${postTitle.value}`,
+    body: [
+      `Post: ${postUrl.value}`,
+      '',
+      '<!-- Describe the typo, broken link, or technical correction here. -->',
+      '',
+    ].join('\n'),
+  })
+  return `${_repo}/issues/new?${params.toString()}`
+})
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const citationMeta = computed(() => {
@@ -277,12 +292,12 @@ const ArtComponent = computed(() => {
     <slot />
   </article>
   <div v-if="!isHome" class="prose m-auto mt-8 mb-8 slide-enter animate-delay-500 print:hidden">
-    <details v-if="bibtex" class="cite-details mb-2">
+    <details v-if="bibtex" class="cite-details">
       <summary class="cite-summary cursor-pointer select-none">
         <span font-mono op50>> </span>
         <span op50 hover:op80 transition>cite this post</span>
       </summary>
-      <div class="cite-box mt-2">
+      <div class="cite-box mt-2 mb-2.5">
         <div class="cite-block">
           <div class="cite-header">
             <span class="cite-label font-mono text-xs op50">Cited as</span>
@@ -305,6 +320,11 @@ const ArtComponent = computed(() => {
         </div>
       </div>
     </details>
+    <div v-if="errataUrl">
+      <span font-mono op50>> </span>
+      <span op50>found an error? </span>
+      <a :href="errataUrl" target="_blank" rel="noopener noreferrer" op50 hover:op80 focus-visible:op80>open a GitHub issue</a>
+    </div>
     <template v-if="frontmatter.duration">
       <span font-mono op50>> </span>
       <span op50>share on </span>
@@ -315,8 +335,8 @@ const ArtComponent = computed(() => {
       <a :href="hnUrl" target="_blank" rel="noopener noreferrer" op50>Hacker News</a>
       <span op25> / </span>
       <a :href="linkedinUrl" target="_blank" rel="noopener noreferrer" op50>LinkedIn</a>
+      <br>
     </template>
-    <br>
     <span font-mono op50>> </span>
     <RouterLink
       :to="parentPath"
@@ -336,16 +356,15 @@ const ArtComponent = computed(() => {
 }
 
 .cite-box {
-  border: 1px solid rgba(125, 125, 125, 0.16);
-  border-radius: 4px;
-  background: rgba(125, 125, 125, 0.04);
-  padding: 0.7rem 1rem;
+  border-top: 1px solid rgba(125, 125, 125, 0.16);
+  border-bottom: 1px solid rgba(125, 125, 125, 0.16);
+  padding: 0.65rem 0;
 }
 
 .cite-block-divider {
-  margin-top: 0.7rem;
-  padding-top: 0.7rem;
-  border-top: 1px solid rgba(125, 125, 125, 0.12);
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(125, 125, 125, 0.1);
 }
 
 .cite-header {
@@ -369,7 +388,12 @@ const ArtComponent = computed(() => {
   font-size: 0.8125rem;
   line-height: 1.55;
   overflow-x: auto;
+  scrollbar-width: none;
   background: transparent !important;
+}
+
+.cite-code::-webkit-scrollbar {
+  display: none;
 }
 
 .cite-copy {

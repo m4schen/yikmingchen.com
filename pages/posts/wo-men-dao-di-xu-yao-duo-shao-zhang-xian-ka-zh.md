@@ -5,6 +5,7 @@ type: blog
 lang: zh
 tags: [infra, ai]
 cite: gpu
+errata: true
 duration: 15min
 description: "从显存、延迟与吞吐约束反推推理集群卡数，以 H100 部署 LLaMA-3 70B 为例。"
 ---

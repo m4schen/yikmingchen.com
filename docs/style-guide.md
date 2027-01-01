@@ -90,7 +90,8 @@ SC / Source Han Serif SC / Microsoft YaHei).
   repeatedly). Always end with `## References` (both EN and ZH), formatted as
   `Author(s). [Title](URL). Venue or arXiv, Year.`. Add `cite: <short-en-key>` (or `true`)
   in frontmatter on technical deep dives to render a collapsible citation block in the
-  footer; omit on personal essays.
+  footer, and `errata: true` to render a pre-filled GitHub Issue errata link above
+  `share on`; omit both on personal essays.
 - **Chinese:** full-width punctuation (`，。：；！？「」（）`), space between Chinese
   and Latin/digits, no space next to full-width punctuation.
 - **Multilingual pages:** one route per language (`/<page>` for English, `/<page>-<lang>`
